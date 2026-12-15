@@ -895,8 +895,29 @@ footer a {
   overflow-wrap: anywhere;
 }
 
+/* Phones and tablets: one column. The two column wrappers step aside so their blocks can be put in this order:
+   divisions, Pinger, what this is, where the data comes from, about me, how it was built. */
+@media (max-width: 899px) {
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-main,
+  .home-side {
+    display: contents;
+  }
+
+  .home-divisions { order: 1; }
+  .home-pinger { order: 2; }
+  .home-what { order: 3; }
+  .home-data { order: 4; }
+  .home-about { order: 5; }
+  .home-built { order: 6; }
+}
+
 /* Two columns on wide screens: the division panel and site info on the left, a narrower column with the
-   Pinger card and "About me" on the right. Phones and tablets get one column, the side column last. */
+   Pinger card and "About me" on the right. */
 @media (min-width: 900px) {
   .wrap-home,
   .top-large .top-inner {
