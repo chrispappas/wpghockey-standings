@@ -67,6 +67,7 @@
   --home-width: 1040px; /* home page on wide screens: main column plus the side column */
   --home-side-width: 320px; /* home page side column (Pinger, About me) */
   --home-column-gap: 24px;
+  --pinger-wide-clip: 260px; /* Pinger clip width at the bottom of the team pages */
   --gutter: 16px;
   --radius: 14px; /* cards, lists, table */
   --radius-control: 12px; /* pickers and tab bar */

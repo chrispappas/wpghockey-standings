@@ -3,10 +3,10 @@ import { groupLeagues } from '../lib/leagues.js';
 import { readStored } from '../hooks/storage.js';
 import { buildPath } from '../lib/route.js';
 import NavLink from './NavLink.jsx';
+import PingerCard from './PingerCard.jsx';
 import SocialLinks from './SocialLinks.jsx';
 
 const SCHEDULE_URL = 'https://www.hockeywinnipeg.ca/a-male-team-schedules';
-const PINGER_URL = 'https://pinger.wpghockey.ca';
 
 /** A division's address, with the team last viewed there on this device if there is one. */
 const leaguePath = (id) => buildPath(id, readStored(`team:${id}`));
@@ -115,24 +115,7 @@ export default function Home({ leagues, lastLeague, navigate }) {
       <aside className="home-side">
         <div className="home-block home-pinger">
           <h2>New game</h2>
-          <a className="card pinger" href={PINGER_URL}>
-            {/* A short looping clip of the game, served from the Pinger site */}
-            <video className="pinger-shot" width="400" height="300" autoPlay muted loop playsInline aria-hidden="true">
-              <source src={`${PINGER_URL}/pinger-ad.webm`} type="video/webm" />
-              <source src={`${PINGER_URL}/pinger-ad.mp4`} type="video/mp4" />
-            </video>
-            <strong className="pinger-title">Pinger</strong>
-            <p>
-              A 3D hockey shooting game in your browser. Flick the puck at the net, ring it off the posts and crossbar,
-              and score.
-            </p>
-            <span className="resume pinger-play">
-              Play Pinger
-              <svg className="resume-arrow" viewBox="0 0 10 12" aria-hidden="true">
-                <path d="M1 1 L9 6 L1 11 Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </a>
+          <PingerCard />
         </div>
 
         <div className="home-block home-about">

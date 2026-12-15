@@ -966,6 +966,20 @@ footer a {
   display: inline-block;
 }
 
+/* Bottom of the team pages: clip on the left, text on the right, except on phones. */
+@media (min-width: 481px) {
+  .pinger-wide {
+    display: grid;
+    grid-template-columns: var(--pinger-wide-clip) 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .pinger-wide .pinger-title {
+    margin-top: 0;
+  }
+}
+
 a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

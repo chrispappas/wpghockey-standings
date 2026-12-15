@@ -5,6 +5,7 @@ import FavouriteLinks from './components/FavouriteLinks.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
+import PingerCard from './components/PingerCard.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useFavourites } from './hooks/useFavourites.js';
@@ -125,6 +126,8 @@ export default function App() {
             </div>
           )
         )}
+        <h2>New game</h2>
+        <PingerCard wide />
         <Footer sourceUrl={league?.url} homePath={homePath} navigate={navigate} />
       </div>
     </>
