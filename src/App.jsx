@@ -85,7 +85,7 @@ export default function App() {
           navigate={navigate}
           large
         />
-        <div className="wrap">
+        <div className="wrap wrap-home">
           {favouriteLinks}
           <Home leagues={leagues} lastLeague={lastLeague} navigate={navigate} />
           <Footer homePath={homePath} navigate={navigate} />
