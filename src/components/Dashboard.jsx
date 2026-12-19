@@ -81,7 +81,8 @@ export default function Dashboard({
         <NavLink className="schedule-button" to={schedulePath} navigate={navigate}>
           {/* A pulsing dot on the top right corner to draw the eye to the new page; "New" slides out beside it on hover. */}
           <span className="new-dot" aria-hidden="true" />
-          League Schedule
+          <span className="label-full">League Schedule</span>
+          <span className="label-short">League Sched</span>
           <span className="new-label">New</span>
         </NavLink>
       </div>

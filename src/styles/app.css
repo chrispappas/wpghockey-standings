@@ -582,6 +582,29 @@ select:disabled {
   clip-path: inset(0);
 }
 
+/* "League Sched" on phones, to leave the tabs more room. */
+.schedule-button .label-short {
+  display: none;
+}
+
+/* Phones: the button sits at the page's right edge, so "New" pops out to the left of the dot instead,
+   over the button's top edge, unrolling from right to left. */
+@media (max-width: 480px) {
+  .schedule-button .label-full {
+    display: none;
+  }
+
+  .schedule-button .label-short {
+    display: inline;
+  }
+
+  .new-label {
+    left: auto;
+    right: 12px;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .new-dot::after {
     animation: none;
