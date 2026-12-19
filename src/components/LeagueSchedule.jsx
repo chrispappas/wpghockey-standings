@@ -32,14 +32,17 @@ function LongGameList({ games, empty, now, teamLink, places }) {
   );
 }
 
-/** The line above the schedule's pickers ("tap" on touch screens, "click" with a mouse). */
+/** The page's "League Schedule" heading and the line under it ("tap" on touch screens, "click" with a mouse). */
 export function ScheduleIntro() {
   return (
-    <p className="schedule-intro">
+    <>
+      <h1 className="page-title">League Schedule</h1>
+      <p className="schedule-intro">
       Every game in the division, today’s first. Pick a team to see only theirs, or{' '}
       <span className="say-tap">tap</span>
       <span className="say-click">click</span> a team name to open its page.
-    </p>
+      </p>
+    </>
   );
 }
 
