@@ -7,7 +7,7 @@ import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
 import PingerCard from './components/PingerCard.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
-import LeagueSchedule, { ScheduleIntro } from './components/LeagueSchedule.jsx';
+import LeagueSchedule, { RankNote, ScheduleIntro } from './components/LeagueSchedule.jsx';
 import { ScheduleSkeleton, TeamSkeleton } from './components/Skeletons.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useFavourites } from './hooks/useFavourites.js';
@@ -149,7 +149,7 @@ export default function App() {
         ) : division.status === 'error' || index.status === 'error' ? (
           leaguePicker && <div className="pickers single">{leaguePicker}</div>
         ) : onSchedule ? (
-          <ScheduleSkeleton intro={<ScheduleIntro />} pickers={loadingPickers} />
+          <ScheduleSkeleton intro={<ScheduleIntro />} pickers={loadingPickers} rankNote={<RankNote />} />
         ) : (
           <TeamSkeleton pickers={loadingPickers} />
         )}

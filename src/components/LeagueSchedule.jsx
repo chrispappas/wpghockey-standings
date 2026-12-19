@@ -43,6 +43,11 @@ export function ScheduleIntro() {
   );
 }
 
+/** Under the tabs: what the "(1st)" after each team name means. */
+export function RankNote() {
+  return <p className="note rank-note">Division rank shown as (1st) as of last update</p>;
+}
+
 /**
  * Every game in one division: today's games on top, then tabs for upcoming and past games. Rows look like the
  * team page's, but show both teams ("Visitor @ Home"). Team names link to `pathFor(team)` and show their place in the standings.
@@ -97,6 +102,7 @@ export default function LeagueSchedule({
         <p className="note">{team ? `No ${team} game today.` : `No ${league.name} games today.`}</p>
       )}
       <Tabs value={tab} onChange={setTab} tabs={TABS} />
+      <RankNote />
       {tab === 'upcoming' ? (
         <LongGameList key="upcoming" games={upcoming} empty="No upcoming games posted yet." teamLink={teamLink} places={places} />
       ) : (

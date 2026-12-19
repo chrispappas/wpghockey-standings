@@ -75,8 +75,8 @@ export function TeamSkeleton({ pickers }) {
   );
 }
 
-/** League schedule: `intro` and `pickers`, today's games, the tabs and a few games under them. */
-export function ScheduleSkeleton({ intro, pickers }) {
+/** League schedule: `intro` and `pickers`, today's games, the tabs, `rankNote` and a few games under them. */
+export function ScheduleSkeleton({ intro, pickers, rankNote }) {
   return (
     <>
       {intro}
@@ -84,6 +84,7 @@ export function ScheduleSkeleton({ intro, pickers }) {
       <h2>Today</h2>
       <GameRows count={2} />
       <div className="skeleton skeleton-tabs" aria-hidden="true" />
+      {rankNote}
       <div className="skeleton-after-tabs">
         <GameRows count={5} />
       </div>

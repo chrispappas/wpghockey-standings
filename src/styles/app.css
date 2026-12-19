@@ -263,6 +263,18 @@ h2 {
   }
 }
 
+/* League schedule: the small line under the tabs explaining "(1st)"; the list follows 8px below. */
+.note.rank-note {
+  margin: 8px 4px 0;
+  font-size: 0.8rem;
+}
+
+.rank-note + .games,
+.rank-note + .note,
+.rank-note + .skeleton-after-tabs {
+  margin-top: 8px;
+}
+
 /* League schedule: space between the Upcoming / Past tabs and the list under them. */
 .tabs + .games,
 .tabs + .note {
