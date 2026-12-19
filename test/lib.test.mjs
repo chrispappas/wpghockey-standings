@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isFavourite, parseFavourites, toggleFavourite } from '../src/lib/favourites.js';
 import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
-import { isStale, recentForm, resultFor, scoresPublished, splitGames } from '../src/lib/games.js';
+import { isStale, recentForm, resultFor, scoresPublished, splitGames, splitLeagueGames } from '../src/lib/games.js';
 import { chooseLeague, groupLeagues } from '../src/lib/leagues.js';
-import { buildPath, parsePath, slugify } from '../src/lib/route.js';
+import { buildPath, buildSchedulePath, parsePath, slugify } from '../src/lib/route.js';
 import { chooseTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
 
 const { games, standings } = JSON.parse(readFileSync(new URL('./u15-a2-nbc-data.json', import.meta.url)));
@@ -224,4 +224,22 @@ test('toggleFavourite adds at the end and removes by slug', () => {
   assert.ok(isFavourite(list, { league: 'u15-a2-nbc', team: 'winterhawks-white' }));
   assert.ok(!isFavourite(list, { league: 'u15-a2', team: 'Winterhawks White' })); // same name, other division
   assert.deepEqual(toggleFavourite(list, { league: 'u11-a1', team: 'KINGS' }), [white]);
+});
+
+test('splitLeagueGames splits a division into today, upcoming and past', () => {
+  const g = (id, datetime) => ({ id, datetime, home: 'A', visitor: 'B', played: false });
+  const games = [g(1, '2026-12-19T09:00'), g(2, '2026-12-20T18:00'), g(3, '2026-12-19T19:30'), g(4, '2026-12-17T10:00'), g(5, '2026-12-18T10:00')];
+  const { today, upcoming, past } = splitLeagueGames(games, '2026-12-19T12:00');
+  assert.deepEqual(today.map((x) => x.id), [1, 3]);
+  assert.deepEqual(upcoming.map((x) => x.id), [2]);
+  assert.deepEqual(past.map((x) => x.id), [5, 4]);
+});
+
+test('schedule addresses take an optional team', () => {
+  assert.equal(buildSchedulePath('u15-a2-nbc'), '/u15-a2-nbc/schedule');
+  assert.equal(buildSchedulePath('u15-a2-nbc', 'Winterhawks White'), '/u15-a2-nbc/schedule/winterhawks-white');
+  assert.equal(buildSchedulePath('u15-a2-nbc', 'Kings', { singleLeague: 'u15-a2-nbc' }), '/schedule/kings');
+  assert.deepEqual(parsePath('/u15-a2-nbc/schedule'), { league: 'u15-a2-nbc', team: '', schedule: true });
+  assert.deepEqual(parsePath('/u15-a2-nbc/Schedule/Kings/'), { league: 'u15-a2-nbc', team: 'kings', schedule: true });
+  assert.deepEqual(parsePath('/schedule/kings', { singleLeague: 'u15-a2-nbc' }), { league: 'u15-a2-nbc', team: 'kings', schedule: true });
 });

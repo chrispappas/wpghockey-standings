@@ -5,3 +5,4 @@ test/fixture.html
 .dev.vars
 .env*
 .claude/settings.local.json
+.seed-cache/

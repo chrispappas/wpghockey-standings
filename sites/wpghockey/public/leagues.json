@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T20:33:01.728Z",
+ "updated": "2026-12-19T15:45:35.586Z",
  "leagues": [
   {
    "id": "u9-a1",
@@ -175,5 +175,8 @@
    "group": "Female",
    "url": "https://www.hockeywinnipeg.ca/a1-u18-female-standings"
   }
- ]
+ ],
+ "schedule_checked": {
+  "https://www.hockeywinnipeg.ca/a-male-team-schedules": "2026-12-19T15:45:35.586Z"
+ }
 }

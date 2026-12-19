@@ -123,6 +123,11 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".
 - Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
   "Winterhawks" -> "WH") at 480px and below via CSS. The team picker always shows full names.
+- **League schedule page** (user, Dec 19, 2026) at `/<division>/schedule[/<team>]` (`SCHEDULE_SLUG`,
+  `buildSchedulePath`, so no team may be slugged "schedule"; `LeagueSchedule.jsx`): division picker plus a team
+  picker that filters games and always starts at "All Teams" (never stored; user), today's games on top, then Upcoming / Past tabs
+  (20 at a time, `LEAGUE_GAMES_SHOWN`). Rows are `GameRow` without a `team`: "Visitor @ Home", score visitor–home.
+  Team pages have a navy "League Schedule" button to the right of the Games / Standings tabs (`.tabs-row`).
 - Only the next upcoming game shows; the rest sit behind "Show N more" (`UPCOMING_SHOWN`).
 - Upcoming games show the opponent's record (W-L-T, `formatRecord`) and streak on the right, plus GF/GA on a
   second line, which is hidden at 360px and below because it pushes opponent names onto two lines.

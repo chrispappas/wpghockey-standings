@@ -16,7 +16,7 @@ function Section({ title, children }) {
  * One team's games: upcoming, games still waiting on a score, then results. Divisions whose scores are never
  * posted (`scoresPublished` false) skip the last two and say so instead.
  */
-export default function GamesView({ games, standings, team, now, scoresPublished = true }) {
+export default function GamesView({ games, standings, team, now, scoresPublished = true, teamLink }) {
   const { upcoming, awaiting, played } = splitGames(games, team, now);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const hiddenCount = upcoming.length - UPCOMING_SHOWN;
@@ -27,7 +27,7 @@ export default function GamesView({ games, standings, team, now, scoresPublished
       <Section title="Upcoming">
         {upcoming.length ? (
           <>
-            <GameList games={shownUpcoming} team={team} standings={standings} />
+            <GameList games={shownUpcoming} team={team} standings={standings} teamLink={teamLink} />
             {hiddenCount > 0 && (
               <button
                 type="button"
@@ -52,12 +52,12 @@ export default function GamesView({ games, standings, team, now, scoresPublished
         <>
           {awaiting.length > 0 && (
             <Section title="Waiting on score">
-              <GameList games={awaiting} team={team} awaitingScore />
+              <GameList games={awaiting} team={team} awaitingScore teamLink={teamLink} />
             </Section>
           )}
 
           <Section title="Results">
-            {played.length ? <GameList games={played} team={team} /> : <p className="note">No results yet.</p>}
+            {played.length ? <GameList games={played} team={team} teamLink={teamLink} /> : <p className="note">No results yet.</p>}
           </Section>
         </>
       )}

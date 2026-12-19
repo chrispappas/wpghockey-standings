@@ -232,6 +232,43 @@ h2 {
   gap: var(--picker-gap);
 }
 
+/* Division picker with the Schedule button beside it (team pages). */
+/* League schedule: the one-line explanation above the pickers. */
+.schedule-intro {
+  margin: -4px 2px 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-wrap: balance; /* even line lengths, so no word or two is left alone on the last line */
+}
+
+/* Centred above the side-by-side pickers; left-aligned on phones, where they stack. */
+@media (min-width: 481px) {
+  .schedule-intro {
+    text-align: center;
+  }
+}
+
+/* "tap" on touch screens, "click" with a mouse. */
+.say-tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .say-tap {
+    display: inline;
+  }
+
+  .say-click {
+    display: none;
+  }
+}
+
+/* League schedule: space between the Upcoming / Past tabs and the list under them. */
+.tabs + .games,
+.tabs + .note {
+  margin-top: 12px;
+}
+
 /* Just the team picker (a one-division site), or stacked on phones. */
 .pickers.single {
   grid-template-columns: minmax(0, 1fr);
@@ -445,6 +482,116 @@ select:disabled {
 
 /* ---------- Tabs ---------- */
 
+/* Team page: the Games / Standings tabs, then the "League Schedule" button set apart on the right. */
+.tabs-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.tabs-row .tabs {
+  flex: 1;
+  margin-top: 0;
+}
+
+.schedule-button {
+  position: relative; /* for the dot on its top right corner */
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  font-weight: 600;
+  color: var(--tab-active-text);
+  background: var(--tab-active-bg);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Phones: a smaller button so the two tabs keep room for their labels. */
+@media (max-width: 480px) {
+  .tabs-row {
+    gap: 8px;
+  }
+
+  .schedule-button {
+    padding: 0 10px;
+    font-size: 0.9rem;
+  }
+}
+
+.schedule-button:hover {
+  background: color-mix(in srgb, var(--tab-active-bg) 85%, #fff); /* a button: lightens on hover, no underline */
+}
+
+/* Red dot sitting on the button's top right corner, with a ring that pulses outward like a radar ping. */
+.new-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--new-dot);
+}
+
+.new-dot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--new-dot);
+  animation: new-ping 1.6s ease-out infinite;
+}
+
+@keyframes new-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* "New" pops out to the right of the dot on hover, unrolling from left to right. */
+.new-label {
+  position: absolute;
+  top: -9px;
+  left: calc(100% + 10px);
+  padding: 2px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  background: var(--new-dot);
+  border-radius: 6px;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.25s ease, opacity 0.2s ease;
+}
+
+.schedule-button:hover .new-label,
+.schedule-button:focus-visible .new-label {
+  opacity: 1;
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-dot::after {
+    animation: none;
+  }
+
+  .new-label {
+    transition: none;
+  }
+}
+
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -529,6 +676,15 @@ select:disabled {
 .opponent {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.team-link {
+  color: inherit; /* team names stay black; underlined on hover */
+  text-decoration: none;
+}
+
+.team-link:hover {
+  text-decoration: underline;
 }
 
 .where {

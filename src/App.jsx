@@ -7,6 +7,7 @@ import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
 import PingerCard from './components/PingerCard.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
+import LeagueSchedule from './components/LeagueSchedule.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useFavourites } from './hooks/useFavourites.js';
 import { useJson } from './hooks/useJson.js';
@@ -15,7 +16,7 @@ import { readStored, store } from './hooks/storage.js';
 import { LEAGUES_URL, leagueDataUrl } from './lib/constants.js';
 import { formatUpdated } from './lib/format.js';
 import { chooseLeague } from './lib/leagues.js';
-import { buildPath } from './lib/route.js';
+import { buildPath, buildSchedulePath } from './lib/route.js';
 
 // A site with one division has no division picker, a fixed title and addresses without the division (/kings).
 const singleLeague = site.leagues?.length === 1 ? site.leagues[0] : '';
@@ -35,6 +36,7 @@ export default function App() {
   const leagues = index.data?.leagues.filter((l) => !site.leagues || site.leagues.includes(l.id));
   const [route, navigate] = useRoute(routeOptions);
   const onHome = Boolean(homePath) && !route.league;
+  const onSchedule = Boolean(route.schedule);
   const leagueId =
     !onHome &&
     leagues?.length &&
@@ -42,14 +44,16 @@ export default function App() {
   const league = leagues?.find((l) => l.id === leagueId);
   const division = useJson(league ? leagueDataUrl(league.id) : null);
 
-  // Picking a division goes to /<division>; Dashboard then fills in the team.
+  // Picking a division goes to /<division>, where Dashboard fills in the team, or stays on the schedule page.
   const selectLeague = useCallback(
     (id) => {
       store('league', id);
-      navigate(buildPath(id));
+      navigate(onSchedule ? buildSchedulePath(id, '', routeOptions) : buildPath(id));
     },
-    [navigate],
+    [navigate, onSchedule],
   );
+
+  const schedulePathFor = useCallback((team) => buildSchedulePath(leagueId, team, routeOptions), [leagueId]);
   const pathFor = useCallback((team) => buildPath(leagueId, team, routeOptions), [leagueId]);
   const [favourites, toggleFavourite] = useFavourites();
   const favouriteLinks = (
@@ -60,7 +64,7 @@ export default function App() {
       pathFor={(id, team) => buildPath(id, team, routeOptions)}
       navigate={navigate}
       showLeague={!singleLeague}
-      showHint={!onHome}
+      showHint={!onHome && !onSchedule}
     />
   );
   const title = singleLeague || onHome ? site.title : league?.name || site.title;
@@ -73,6 +77,7 @@ export default function App() {
   const leaguePicker = leagues && !singleLeague && (
     <LeaguePicker leagues={leagues} value={leagueId} onChange={selectLeague} />
   );
+
 
   if (onHome) {
     const lastLeague = leagues?.find((l) => l.id === readStored('league'));
@@ -105,7 +110,15 @@ export default function App() {
       />
       <div className="wrap">
         {favouriteLinks}
-        {division.status === 'ready' ? (
+        {division.status === 'ready' && onSchedule ? (
+          <LeagueSchedule key={leagueId} league={league} title={title} data={division.data}
+            teamFromPath={route.team}
+            leaguePicker={leaguePicker}
+            pathFor={pathFor}
+            schedulePathFor={schedulePathFor}
+            navigate={navigate}
+          />
+        ) : division.status === 'ready' ? (
           <Dashboard
             key={leagueId}
             league={league}
@@ -115,6 +128,7 @@ export default function App() {
             pathFor={pathFor}
             navigate={navigate}
             leaguePicker={leaguePicker}
+            schedulePath={schedulePathFor('')}
             favourites={favourites}
             onToggleFavourite={toggleFavourite}
           />

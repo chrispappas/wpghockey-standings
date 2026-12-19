@@ -59,3 +59,20 @@ export function isStale(updatedIso, nowMs = Date.now(), hours = STALE_AFTER_HOUR
   if (!updatedIso) return false;
   return (nowMs - new Date(updatedIso).getTime()) / 36e5 > hours;
 }
+
+/**
+ * Splits a whole division's games for the league schedule page:
+ *  - today:    every game on today's date (by start time)
+ *  - upcoming: games after today (soonest first)
+ *  - past:     games before today (newest first), with or without a score
+ * `now` is a Winnipeg wall-clock string, e.g. "2026-12-06T10:46".
+ */
+export function splitLeagueGames(games, now) {
+  const today = now.slice(0, 10);
+  const day = (g) => g.datetime.slice(0, 10);
+  return {
+    today: games.filter((g) => day(g) === today).sort(byTimeAsc),
+    upcoming: games.filter((g) => day(g) > today).sort(byTimeAsc),
+    past: games.filter((g) => day(g) < today).sort(byTimeDesc),
+  };
+}

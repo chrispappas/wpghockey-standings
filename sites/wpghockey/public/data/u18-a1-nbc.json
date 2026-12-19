@@ -5,112 +5,112 @@
  "has_results": true,
  "standings": [
   {
-   "team": "Kings",
-   "gp": 7,
-   "w": 6,
-   "l": 1,
-   "t": 0,
-   "otl": 0,
-   "pts": 12,
-   "gf": 71,
-   "ga": 14,
-   "streak": "5W"
-  },
-  {
-   "team": "Royals Purple",
-   "gp": 7,
-   "w": 6,
-   "l": 1,
-   "t": 0,
-   "otl": 0,
-   "pts": 12,
-   "gf": 43,
-   "ga": 23,
-   "streak": "3W"
-  },
-  {
    "team": "Royals White",
-   "gp": 6,
-   "w": 4,
+   "gp": 9,
+   "w": 7,
    "l": 2,
    "t": 0,
    "otl": 0,
-   "pts": 8,
-   "gf": 46,
-   "ga": 13,
-   "streak": "3W"
+   "pts": 14,
+   "gf": 66,
+   "ga": 19,
+   "streak": "6W"
   },
   {
-   "team": "Raiders",
-   "gp": 6,
-   "w": 4,
+   "team": "Kings",
+   "gp": 9,
+   "w": 7,
    "l": 2,
    "t": 0,
    "otl": 0,
-   "pts": 8,
-   "gf": 33,
-   "ga": 18,
+   "pts": 14,
+   "gf": 82,
+   "ga": 23,
    "streak": "1W"
   },
   {
-   "team": "Warriors",
-   "gp": 7,
-   "w": 4,
+   "team": "Royals Purple",
+   "gp": 8,
+   "w": 7,
+   "l": 1,
+   "t": 0,
+   "otl": 0,
+   "pts": 14,
+   "gf": 52,
+   "ga": 25,
+   "streak": "4W"
+  },
+  {
+   "team": "Raiders",
+   "gp": 8,
+   "w": 5,
    "l": 3,
    "t": 0,
    "otl": 0,
-   "pts": 8,
-   "gf": 19,
-   "ga": 34,
+   "pts": 10,
+   "gf": 41,
+   "ga": 28,
    "streak": "1L"
+  },
+  {
+   "team": "Warriors",
+   "gp": 9,
+   "w": 5,
+   "l": 4,
+   "t": 0,
+   "otl": 0,
+   "pts": 10,
+   "gf": 23,
+   "ga": 41,
+   "streak": "1W"
   },
   {
    "team": "Canucks-RAS",
-   "gp": 6,
-   "w": 1,
-   "l": 3,
+   "gp": 9,
+   "w": 3,
+   "l": 4,
    "t": 2,
    "otl": 0,
-   "pts": 4,
-   "gf": 21,
-   "ga": 32,
-   "streak": "2L"
+   "pts": 8,
+   "gf": 39,
+   "ga": 46,
+   "streak": "1W"
   },
   {
    "team": "Winterhawks Blue",
-   "gp": 6,
+   "gp": 8,
    "w": 1,
-   "l": 4,
+   "l": 6,
    "t": 1,
    "otl": 0,
    "pts": 3,
-   "gf": 17,
-   "ga": 38,
-   "streak": "2L"
+   "gf": 20,
+   "ga": 46,
+   "streak": "4L"
   },
   {
    "team": "Winterhawks White",
-   "gp": 7,
+   "gp": 8,
    "w": 1,
-   "l": 6,
+   "l": 7,
    "t": 0,
    "otl": 0,
    "pts": 2,
-   "gf": 19,
-   "ga": 62,
-   "streak": "1L"
+   "gf": 24,
+   "ga": 70,
+   "streak": "2L"
   },
   {
    "team": "Flyers",
-   "gp": 6,
+   "gp": 8,
    "w": 0,
-   "l": 5,
+   "l": 7,
    "t": 1,
    "otl": 0,
    "pts": 1,
-   "gf": 14,
-   "ga": 49,
-   "streak": "2L"
+   "gf": 16,
+   "ga": 65,
+   "streak": "4L"
   }
  ],
  "games": [
@@ -434,8 +434,8 @@
    "played": true
   },
   {
-   "id": "s-2026-12-06T15:30-winterhawksblue-flyers",
-   "game_no": null,
+   "id": 1620,
+   "game_no": 31,
    "home": "Winterhawks Blue",
    "home_score": null,
    "visitor": "Flyers",
@@ -445,85 +445,85 @@
    "played": false
   },
   {
-   "id": "s-2026-12-07T18:00-kings-royalswhite",
-   "game_no": null,
+   "id": 1621,
+   "game_no": 11,
    "home": "Kings",
-   "home_score": null,
+   "home_score": 3,
    "visitor": "Royals White",
-   "visitor_score": null,
+   "visitor_score": 5,
    "arena": "Richmond CC",
    "datetime": "2026-12-07T18:00",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-08T20:45-canucksras-flyers",
-   "game_no": null,
+   "id": 1622,
+   "game_no": 1,
    "home": "Canucks-RAS",
-   "home_score": null,
+   "home_score": 7,
    "visitor": "Flyers",
-   "visitor_score": null,
+   "visitor_score": 0,
    "arena": "Keith Bodley",
    "datetime": "2026-12-08T20:45",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-12T13:45-warriors-royalswhite",
-   "game_no": null,
+   "id": 1623,
+   "game_no": 42,
    "home": "Warriors",
-   "home_score": null,
+   "home_score": 0,
    "visitor": "Royals White",
-   "visitor_score": null,
+   "visitor_score": 6,
    "arena": "St Vital",
    "datetime": "2026-12-12T13:45",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-12T14:00-raiders-winterhawksblue",
-   "game_no": null,
+   "id": 1624,
+   "game_no": 16,
    "home": "Raiders",
-   "home_score": null,
+   "home_score": 4,
    "visitor": "Winterhawks Blue",
-   "visitor_score": null,
+   "visitor_score": 2,
    "arena": "SO - Red",
    "datetime": "2026-12-12T14:00",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-13T11:15-royalswhite-canucksras",
-   "game_no": null,
+   "id": 1625,
+   "game_no": 24,
    "home": "Royals White",
-   "home_score": null,
+   "home_score": 9,
    "visitor": "Canucks-RAS",
-   "visitor_score": null,
+   "visitor_score": 3,
    "arena": "Gateway Red",
    "datetime": "2026-12-13T11:15",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-13T12:15-kings-raiders",
-   "game_no": null,
+   "id": 1626,
+   "game_no": 9,
    "home": "Kings",
-   "home_score": null,
+   "home_score": 8,
    "visitor": "Raiders",
-   "visitor_score": null,
+   "visitor_score": 4,
    "arena": "Richmond CC",
    "datetime": "2026-12-13T12:15",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-13T15:10-flyers-royalspurple",
-   "game_no": null,
+   "id": 1627,
+   "game_no": 7,
    "home": "Flyers",
-   "home_score": null,
+   "home_score": 2,
    "visitor": "Royals Purple",
-   "visitor_score": null,
+   "visitor_score": 9,
    "arena": "Dutton",
    "datetime": "2026-12-13T15:10",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-13T17:15-winterhawkswhite-winterhawksblue",
-   "game_no": null,
+   "id": 1628,
+   "game_no": 44,
    "home": "Winterhawks White",
    "home_score": null,
    "visitor": "Winterhawks Blue",
@@ -533,26 +533,26 @@
    "played": false
   },
   {
-   "id": "s-2026-12-15T20:45-canucksras-winterhawkswhite",
-   "game_no": null,
+   "id": 1629,
+   "game_no": 45,
    "home": "Canucks-RAS",
-   "home_score": null,
+   "home_score": 8,
    "visitor": "Winterhawks White",
-   "visitor_score": null,
+   "visitor_score": 5,
    "arena": "Keith Bodley",
    "datetime": "2026-12-15T20:45",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-18T20:15-warriors-winterhawksblue",
-   "game_no": null,
+   "id": 1630,
+   "game_no": 25,
    "home": "Warriors",
-   "home_score": null,
+   "home_score": 4,
    "visitor": "Winterhawks Blue",
-   "visitor_score": null,
+   "visitor_score": 1,
    "arena": "St Vital",
    "datetime": "2026-12-18T20:15",
-   "played": false
+   "played": true
   },
   {
    "id": "s-2026-12-19T15:15-raiders-warriors",
@@ -611,8 +611,8 @@
   }
  ],
  "warnings": [],
- "updated": "2026-12-06T20:33:01.809Z",
+ "updated": "2026-12-19T15:46:21.902Z",
  "source": "https://www.hockeywinnipeg.ca/a1-midget-direct-entry-standings",
  "schedule_source": "https://www.hockeywinnipeg.ca/a-male-team-schedules",
- "schedule_updated": "2026-12-06T20:33:01.728Z"
+ "schedule_updated": "2026-12-19T15:45:35.586Z"
 }

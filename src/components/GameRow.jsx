@@ -1,13 +1,24 @@
 import { formatDay, formatTime } from '../lib/format.js';
 import { resultFor } from '../lib/games.js';
 import { formatRecord } from '../lib/standings.js';
+import NavLink from './NavLink.jsx';
 import TeamName from './TeamName.jsx';
 
 /**
  * One game, shown from `team`'s point of view: date and start time, opponent and arena, then the result,
  * or (for upcoming games given `opponentStanding`) the opponent's record, streak, GF and GA.
+ * With `teamLink` ({ pathFor, navigate }) team names link to their team pages.
+ * Without a `team` (the league schedule) it shows "Visitor @ Home" and the score as visitor–home.
  */
-export default function GameRow({ game, team, opponentStanding, awaitingScore }) {
+export default function GameRow({ game, team, opponentStanding, awaitingScore, teamLink }) {
+  const teamName = (name) =>
+    teamLink ? (
+      <NavLink className="team-link" to={teamLink.pathFor(name)} navigate={teamLink.navigate}>
+        <TeamName name={name} />
+      </NavLink>
+    ) : (
+      <TeamName name={name} />
+    );
   const { weekday, date } = formatDay(game.datetime);
   const { isHome, opponent, us, them, outcome } = resultFor(game, team);
 
@@ -21,14 +32,26 @@ export default function GameRow({ game, team, opponentStanding, awaitingScore })
 
       <div>
         <div className="opponent">
-          {isHome ? 'vs ' : '@ '}
-          <TeamName name={opponent} />
+          {team ? (
+            <>
+              {isHome ? 'vs ' : '@ '}
+              {teamName(opponent)}
+            </>
+          ) : (
+            <>
+              {teamName(game.visitor)}
+              {' @ '}
+              {teamName(game.home)}
+            </>
+          )}
         </div>
         <div className="where">{game.arena}</div>
       </div>
 
       <div className="game-result">
-        {game.played ? (
+        {game.played && !team ? (
+          <span className="score">{`${game.visitor_score}–${game.home_score}`}</span>
+        ) : game.played ? (
           <>
             <span className={`badge ${outcome}`}>{outcome}</span>
             <span className="score">{`${us}–${them}`}</span>

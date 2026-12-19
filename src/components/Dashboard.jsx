@@ -6,6 +6,7 @@ import { isFavourite } from '../lib/favourites.js';
 import { isStale, recentForm, scoresPublished } from '../lib/games.js';
 import { chooseTeam, teamNames } from '../lib/teams.js';
 import GamesView from './GamesView.jsx';
+import NavLink from './NavLink.jsx';
 import StaleBanner from './StaleBanner.jsx';
 import StandingsTable from './StandingsTable.jsx';
 import Tabs from './Tabs.jsx';
@@ -16,7 +17,8 @@ import TeamSummary from './TeamSummary.jsx';
  * Everything below the header, once a division's data has loaded. `leaguePicker` (if any) sits beside the
  * team picker. The team comes from the address, else the one remembered for this division, else the site's
  * default, else the first. `pathFor(team)` is that team's address. `favourites` are the favourite teams; the
- * summary card's leaf button calls `onToggleFavourite(leagueId, team)`.
+ * summary card's leaf button calls `onToggleFavourite(leagueId, team)`. `schedulePath` is the division's
+ * schedule page, linked by the "League Schedule" button beside the tabs.
  */
 export default function Dashboard({
   league,
@@ -26,6 +28,7 @@ export default function Dashboard({
   pathFor,
   navigate,
   leaguePicker,
+  schedulePath,
   favourites,
   onToggleFavourite,
 }) {
@@ -73,7 +76,15 @@ export default function Dashboard({
           onToggleFavourite={() => onToggleFavourite(league.id, team)}
         />
       )}
-      <Tabs value={tab} onChange={setTab} />
+      <div className="tabs-row">
+        <Tabs value={tab} onChange={setTab} />
+        <NavLink className="schedule-button" to={schedulePath} navigate={navigate}>
+          {/* A pulsing dot on the top right corner to draw the eye to the new page; "New" slides out beside it on hover. */}
+          <span className="new-dot" aria-hidden="true" />
+          League Schedule
+          <span className="new-label">New</span>
+        </NavLink>
+      </div>
       {tab === 'games' ? (
         <GamesView
           key={team}
@@ -82,6 +93,7 @@ export default function Dashboard({
           team={team}
           now={winnipegNow()}
           scoresPublished={scoresPublished(data)}
+          teamLink={{ pathFor, navigate }}
         />
       ) : (
         <StandingsTable standings={data.standings} selectedTeam={team} onSelectTeam={handleStandingsSelect} />

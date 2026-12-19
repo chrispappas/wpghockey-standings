@@ -19,6 +19,7 @@ export const STALE_AFTER_HOURS = 24;
 
 // How many upcoming games to show before the "Show more" button.
 export const UPCOMING_SHOWN = 1;
+export const LEAGUE_GAMES_SHOWN = 20; // league schedule: games per "Show more"
 
 // How many recent games to show as W/L/T chips on the team summary.
 export const FORM_GAMES = 5;

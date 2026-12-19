@@ -6,87 +6,87 @@
  "standings": [
   {
    "team": "Kings",
-   "gp": 8,
-   "w": 7,
+   "gp": 9,
+   "w": 8,
    "l": 0,
    "t": 1,
    "otl": 0,
-   "pts": 15,
-   "gf": 46,
+   "pts": 17,
+   "gf": 56,
    "ga": 14,
-   "streak": "2W"
+   "streak": "3W"
   },
   {
    "team": "Canucks-RAS",
-   "gp": 8,
-   "w": 5,
+   "gp": 9,
+   "w": 6,
    "l": 2,
    "t": 1,
    "otl": 0,
-   "pts": 11,
-   "gf": 44,
-   "ga": 14,
-   "streak": "1L"
+   "pts": 13,
+   "gf": 53,
+   "ga": 15,
+   "streak": "1W"
   },
   {
    "team": "Winterhawks",
-   "gp": 7,
-   "w": 3,
+   "gp": 8,
+   "w": 4,
    "l": 2,
    "t": 2,
    "otl": 0,
-   "pts": 8,
-   "gf": 28,
-   "ga": 24,
-   "streak": "1L"
+   "pts": 10,
+   "gf": 34,
+   "ga": 25,
+   "streak": "1W"
   },
   {
    "team": "Raiders",
-   "gp": 6,
-   "w": 3,
-   "l": 3,
+   "gp": 9,
+   "w": 4,
+   "l": 5,
    "t": 0,
    "otl": 0,
-   "pts": 6,
-   "gf": 15,
-   "ga": 25,
+   "pts": 8,
+   "gf": 26,
+   "ga": 36,
    "streak": "1L"
   },
   {
    "team": "Royals Grey",
-   "gp": 5,
-   "w": 2,
-   "l": 3,
-   "t": 0,
+   "gp": 8,
+   "w": 3,
+   "l": 4,
+   "t": 1,
    "otl": 0,
-   "pts": 4,
-   "gf": 24,
-   "ga": 29,
+   "pts": 7,
+   "gf": 32,
+   "ga": 41,
    "streak": "1L"
   },
   {
    "team": "Knights",
-   "gp": 5,
+   "gp": 8,
    "w": 1,
-   "l": 4,
-   "t": 0,
+   "l": 6,
+   "t": 1,
    "otl": 0,
-   "pts": 2,
-   "gf": 9,
-   "ga": 22,
-   "streak": "1W"
+   "pts": 3,
+   "gf": 13,
+   "ga": 44,
+   "streak": "2L"
   },
   {
    "team": "Seals",
-   "gp": 7,
-   "w": 0,
-   "l": 7,
+   "gp": 9,
+   "w": 1,
+   "l": 8,
    "t": 0,
    "otl": 0,
-   "pts": 0,
-   "gf": 12,
-   "ga": 50,
-   "streak": "7L"
+   "pts": 2,
+   "gf": 19,
+   "ga": 58,
+   "streak": "1W"
   }
  ],
  "games": [
@@ -303,12 +303,12 @@
    "id": 1230,
    "game_no": 8,
    "home": "Knights",
-   "home_score": null,
+   "home_score": 3,
    "visitor": "Royals Grey",
-   "visitor_score": null,
+   "visitor_score": 3,
    "arena": "St Vital",
    "datetime": "2026-11-29T17:30",
-   "played": false
+   "played": true
   },
   {
    "id": 1231,
@@ -355,74 +355,74 @@
    "played": true
   },
   {
-   "id": "s-2026-12-06T18:00-raiders-royalsgrey",
-   "game_no": null,
+   "id": 1235,
+   "game_no": 10,
    "home": "Raiders",
-   "home_score": null,
+   "home_score": 3,
    "visitor": "Royals Grey",
-   "visitor_score": null,
+   "visitor_score": 4,
    "arena": "SO - Blue",
    "datetime": "2026-12-06T18:00",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-10T19:30-seals-raiders",
-   "game_no": null,
+   "id": 1236,
+   "game_no": 29,
    "home": "Seals",
-   "home_score": null,
+   "home_score": 3,
    "visitor": "Raiders",
-   "visitor_score": null,
+   "visitor_score": 5,
    "arena": "Southdale East",
    "datetime": "2026-12-10T19:30",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-12T11:15-royalsgrey-winterhawks",
-   "game_no": null,
+   "id": 1237,
+   "game_no": 14,
    "home": "Royals Grey",
-   "home_score": null,
+   "home_score": 1,
    "visitor": "Winterhawks",
-   "visitor_score": null,
+   "visitor_score": 6,
    "arena": "Gateway Red",
    "datetime": "2026-12-12T11:15",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-12T16:00-raiders-seals",
-   "game_no": null,
+   "id": 1238,
+   "game_no": 11,
    "home": "Raiders",
-   "home_score": null,
+   "home_score": 3,
    "visitor": "Seals",
-   "visitor_score": null,
+   "visitor_score": 4,
    "arena": "Maples",
    "datetime": "2026-12-12T16:00",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-12T18:45-knights-canucksras",
-   "game_no": null,
+   "id": 1239,
+   "game_no": 23,
    "home": "Knights",
-   "home_score": null,
+   "home_score": 1,
    "visitor": "Canucks-RAS",
-   "visitor_score": null,
+   "visitor_score": 9,
    "arena": "St Vital",
    "datetime": "2026-12-12T18:45",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-13T16:15-knights-kings",
-   "game_no": null,
+   "id": 1240,
+   "game_no": 24,
    "home": "Knights",
-   "home_score": null,
+   "home_score": 0,
    "visitor": "Kings",
-   "visitor_score": null,
+   "visitor_score": 10,
    "arena": "St Vital",
    "datetime": "2026-12-13T16:15",
-   "played": false
+   "played": true
   },
   {
-   "id": "s-2026-12-18T20:30-canucksras-knights",
-   "game_no": null,
+   "id": 1241,
+   "game_no": 2,
    "home": "Canucks-RAS",
    "home_score": null,
    "visitor": "Knights",
@@ -477,8 +477,8 @@
   }
  ],
  "warnings": [],
- "updated": "2026-12-06T20:33:01.795Z",
+ "updated": "2026-12-19T15:46:11.527Z",
  "source": "https://www.hockeywinnipeg.ca/a1-u15-nbc",
  "schedule_source": "https://www.hockeywinnipeg.ca/a-male-team-schedules",
- "schedule_updated": "2026-12-06T20:33:01.728Z"
+ "schedule_updated": "2026-12-19T15:45:35.586Z"
 }

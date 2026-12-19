@@ -45,6 +45,7 @@
   --card-accent: var(--brand-red); /* stripe on top of the team summary card */
   --tab-active-bg: var(--brand-navy);
   --tab-active-text: #fff;
+  --new-dot: var(--brand-red); /* pulsing dot and "New" label on the League Schedule button */
   --row-selected-bg: #e6eef7;
   --row-selected-marker: var(--brand-red);
   --game-time: var(--brand-navy); /* start time under each game's date */

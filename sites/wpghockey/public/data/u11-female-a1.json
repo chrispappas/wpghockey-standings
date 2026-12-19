@@ -6,63 +6,75 @@
  "standings": [
   {
    "team": "Polar Bears Blue",
-   "gp": 6,
-   "w": 6,
+   "gp": 8,
+   "w": 8,
    "l": 0,
    "t": 0,
    "otl": 0,
-   "pts": 12,
-   "gf": 35,
-   "ga": 2,
-   "streak": "6W"
+   "pts": 16,
+   "gf": 43,
+   "ga": 4,
+   "streak": "8W"
   },
   {
    "team": "Stars White",
-   "gp": 7,
-   "w": 5,
+   "gp": 8,
+   "w": 6,
    "l": 1,
    "t": 1,
    "otl": 0,
-   "pts": 11,
-   "gf": 26,
+   "pts": 13,
+   "gf": 31,
    "ga": 10,
-   "streak": "5W"
+   "streak": "6W"
   },
   {
    "team": "Polar Bears Red",
-   "gp": 7,
-   "w": 5,
+   "gp": 8,
+   "w": 6,
    "l": 2,
    "t": 0,
    "otl": 0,
-   "pts": 10,
-   "gf": 17,
+   "pts": 12,
+   "gf": 29,
    "ga": 12,
-   "streak": "1L"
+   "streak": "1W"
   },
   {
    "team": "Storm",
-   "gp": 7,
+   "gp": 9,
    "w": 5,
-   "l": 2,
+   "l": 3,
+   "t": 1,
+   "otl": 0,
+   "pts": 11,
+   "gf": 29,
+   "ga": 19,
+   "streak": "1T"
+  },
+  {
+   "team": "Stonewall",
+   "gp": 8,
+   "w": 5,
+   "l": 3,
    "t": 0,
    "otl": 0,
    "pts": 10,
-   "gf": 26,
-   "ga": 14,
-   "streak": "4W"
+   "gf": 34,
+   "ga": 16,
+   "streak": "2W"
   },
   {
    "team": "Springfield",
-   "gp": 7,
+   "gp": 9,
    "w": 4,
-   "l": 2,
-   "t": 1,
+   "l": 3,
+   "t": 2,
    "otl": 0,
-   "pts": 9,
-   "gf": 23,
-   "ga": 7,
-   "streak": "2W"
+   "pts": 10,
+   "gf": 24,
+   "ga": 12,
+   "streak": "1L"
   },
   {
    "team": "Stars Purple",
@@ -74,18 +86,6 @@
    "pts": 9,
    "gf": 26,
    "ga": 18,
-   "streak": "1W"
-  },
-  {
-   "team": "Stonewall",
-   "gp": 7,
-   "w": 4,
-   "l": 3,
-   "t": 0,
-   "otl": 0,
-   "pts": 8,
-   "gf": 26,
-   "ga": 16,
    "streak": "1W"
   },
   {
@@ -101,18 +101,6 @@
    "streak": "1L"
   },
   {
-   "team": "St Adolphe",
-   "gp": 6,
-   "w": 1,
-   "l": 5,
-   "t": 0,
-   "otl": 0,
-   "pts": 2,
-   "gf": 6,
-   "ga": 29,
-   "streak": "1L"
-  },
-  {
    "team": "Eagles",
    "gp": 7,
    "w": 1,
@@ -123,6 +111,18 @@
    "gf": 3,
    "ga": 41,
    "streak": "6L"
+  },
+  {
+   "team": "St Adolphe",
+   "gp": 9,
+   "w": 1,
+   "l": 8,
+   "t": 0,
+   "otl": 0,
+   "pts": 2,
+   "gf": 6,
+   "ga": 54,
+   "streak": "4L"
   },
   {
    "team": "Chill",
@@ -577,9 +577,86 @@
    "arena": "Varsity View",
    "datetime": "2026-12-05T14:50",
    "played": true
+  },
+  {
+   "id": 506,
+   "game_no": 53,
+   "home": "Storm",
+   "home_score": 2,
+   "visitor": "Polar Bears Blue",
+   "visitor_score": 4,
+   "arena": "Century",
+   "datetime": "2026-12-06T11:30",
+   "played": true
+  },
+  {
+   "id": 507,
+   "game_no": 18,
+   "home": "Polar Bears Red",
+   "home_score": 12,
+   "visitor": "St Adolphe",
+   "visitor_score": 0,
+   "arena": "Varsity View",
+   "datetime": "2026-12-06T15:10",
+   "played": true
+  },
+  {
+   "id": 508,
+   "game_no": 30,
+   "home": "Springfield",
+   "home_score": 1,
+   "visitor": "Storm",
+   "visitor_score": 1,
+   "arena": "Oakbank",
+   "datetime": "2026-12-08T18:00",
+   "played": true
+  },
+  {
+   "id": 509,
+   "game_no": 32,
+   "home": "St Adolphe",
+   "home_score": 0,
+   "visitor": "Stars White",
+   "visitor_score": 5,
+   "arena": "St Adolphe",
+   "datetime": "2026-12-12T11:30",
+   "played": true
+  },
+  {
+   "id": 510,
+   "game_no": 6,
+   "home": "Eagles",
+   "home_score": null,
+   "visitor": "Polar Bears Blue",
+   "visitor_score": null,
+   "arena": "St Andrews",
+   "datetime": "2026-12-12T13:15",
+   "played": false
+  },
+  {
+   "id": 511,
+   "game_no": 33,
+   "home": "St Adolphe",
+   "home_score": 0,
+   "visitor": "Stonewall",
+   "visitor_score": 8,
+   "arena": "St Adolphe",
+   "datetime": "2026-12-13T13:00",
+   "played": true
+  },
+  {
+   "id": 512,
+   "game_no": 13,
+   "home": "Polar Bears Blue",
+   "home_score": 4,
+   "visitor": "Springfield",
+   "visitor_score": 0,
+   "arena": "Ab McDonald AP",
+   "datetime": "2026-12-13T18:15",
+   "played": true
   }
  ],
  "warnings": [],
- "updated": "2026-12-06T20:33:01.775Z",
+ "updated": "2026-12-19T15:45:54.179Z",
  "source": "https://www.hockeywinnipeg.ca/a1-atom-female-standings"
 }
