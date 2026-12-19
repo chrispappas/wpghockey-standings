@@ -1,4 +1,4 @@
-import { formatDay, formatTime } from '../lib/format.js';
+import { formatDay, formatTime, ordinal } from '../lib/format.js';
 import { resultFor } from '../lib/games.js';
 import { formatRecord } from '../lib/standings.js';
 import NavLink from './NavLink.jsx';
@@ -8,17 +8,22 @@ import TeamName from './TeamName.jsx';
  * One game, shown from `team`'s point of view: date and start time, opponent and arena, then the result,
  * or (for upcoming games given `opponentStanding`) the opponent's record, streak, GF and GA.
  * With `teamLink` ({ pathFor, navigate }) team names link to their team pages.
+ * `places` (team name -> standings place) adds each team's place after its name, e.g. "Kings (3rd)".
  * Without a `team` (the league schedule) it shows "Visitor @ Home" and the score as visitor–home.
  */
-export default function GameRow({ game, team, opponentStanding, awaitingScore, teamLink }) {
-  const teamName = (name) =>
-    teamLink ? (
-      <NavLink className="team-link" to={teamLink.pathFor(name)} navigate={teamLink.navigate}>
+export default function GameRow({ game, team, opponentStanding, awaitingScore, teamLink, places }) {
+  const teamName = (name) => (
+    <>
+      {teamLink ? (
+        <NavLink className="team-link" to={teamLink.pathFor(name)} navigate={teamLink.navigate}>
+          <TeamName name={name} />
+        </NavLink>
+      ) : (
         <TeamName name={name} />
-      </NavLink>
-    ) : (
-      <TeamName name={name} />
-    );
+      )}
+      {places?.has(name) && <span className="team-place">{` (${ordinal(places.get(name))})`}</span>}
+    </>
+  );
   const { weekday, date } = formatDay(game.datetime);
   const { isHome, opponent, us, them, outcome } = resultFor(game, team);
 

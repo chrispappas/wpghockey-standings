@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { UPCOMING_SHOWN } from '../lib/constants.js';
 import { splitGames } from '../lib/games.js';
 import GameList from './GameList.jsx';
@@ -18,6 +18,8 @@ function Section({ title, children }) {
  */
 export default function GamesView({ games, standings, team, now, scoresPublished = true, teamLink }) {
   const { upcoming, awaiting, played } = splitGames(games, team, now);
+  // Each opponent's published place, shown after its name: "@ Kings (3rd)".
+  const places = useMemo(() => new Map(standings.map((s, i) => [s.team, i + 1])), [standings]);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const hiddenCount = upcoming.length - UPCOMING_SHOWN;
   const shownUpcoming = showAllUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN);
@@ -27,7 +29,7 @@ export default function GamesView({ games, standings, team, now, scoresPublished
       <Section title="Upcoming">
         {upcoming.length ? (
           <>
-            <GameList games={shownUpcoming} team={team} standings={standings} teamLink={teamLink} />
+            <GameList games={shownUpcoming} team={team} standings={standings} teamLink={teamLink} places={places} />
             {hiddenCount > 0 && (
               <button
                 type="button"
@@ -52,12 +54,12 @@ export default function GamesView({ games, standings, team, now, scoresPublished
         <>
           {awaiting.length > 0 && (
             <Section title="Waiting on score">
-              <GameList games={awaiting} team={team} awaitingScore teamLink={teamLink} />
+              <GameList games={awaiting} team={team} awaitingScore teamLink={teamLink} places={places} />
             </Section>
           )}
 
           <Section title="Results">
-            {played.length ? <GameList games={played} team={team} teamLink={teamLink} /> : <p className="note">No results yet.</p>}
+            {played.length ? <GameList games={played} team={team} teamLink={teamLink} places={places} /> : <p className="note">No results yet.</p>}
           </Section>
         </>
       )}

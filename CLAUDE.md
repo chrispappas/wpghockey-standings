@@ -127,6 +127,8 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   `buildSchedulePath`, so no team may be slugged "schedule"; `LeagueSchedule.jsx`): division picker plus a team
   picker that filters games and always starts at "All Teams" (never stored; user), today's games on top, then Upcoming / Past tabs
   (20 at a time, `LEAGUE_GAMES_SHOWN`). Rows are `GameRow` without a `team`: "Visitor @ Home", score visitor–home.
+  Every team name in game rows (schedule and team Games tab) is followed by its standings place in small grey
+  text, "(4th)" (`places`; user, Dec 19, 2026).
   Team pages have a navy "League Schedule" button to the right of the Games / Standings tabs (`.tabs-row`).
 - **Loading skeletons** (user, Dec 19, 2026; `Skeletons.jsx`): while a division loads, the team and schedule
   pages show pulsing placeholders shaped like their content so nothing shifts. The summary card skeleton reuses

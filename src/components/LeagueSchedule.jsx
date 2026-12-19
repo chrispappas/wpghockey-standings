@@ -16,13 +16,13 @@ const TABS = [
 ];
 
 /** A long list shows LEAGUE_GAMES_SHOWN games, then a "Show more" button for the next lot. */
-function LongGameList({ games, empty, now, teamLink }) {
+function LongGameList({ games, empty, now, teamLink, places }) {
   const [shown, setShown] = useState(LEAGUE_GAMES_SHOWN);
   if (!games.length) return <p className="note">{empty}</p>;
   const hidden = games.length - shown;
   return (
     <>
-      <GameList games={games.slice(0, shown)} now={now} teamLink={teamLink} />
+      <GameList games={games.slice(0, shown)} now={now} teamLink={teamLink} places={places} />
       {hidden > 0 && (
         <button type="button" className="text-button" onClick={() => setShown((n) => n + LEAGUE_GAMES_SHOWN)}>
           {`Show ${Math.min(hidden, LEAGUE_GAMES_SHOWN)} more`}
@@ -45,7 +45,7 @@ export function ScheduleIntro() {
 
 /**
  * Every game in one division: today's games on top, then tabs for upcoming and past games. Rows look like the
- * team page's, but show both teams ("Visitor @ Home"). Team names link to `pathFor(team)`.
+ * team page's, but show both teams ("Visitor @ Home"). Team names link to `pathFor(team)` and show their place in the standings.
  * The team picker filters to one team's games (`teamFromPath`, a slug; `schedulePathFor(team)` is the address).
  * It starts at "All Teams" and, unlike the team pages, never remembers a team.
  */
@@ -62,6 +62,8 @@ export default function LeagueSchedule({
   const teamLink = { pathFor, navigate };
   const [tab, setTab] = useState('upcoming');
   const teams = useMemo(() => teamNames(data.standings), [data.standings]);
+  // Each team's published place, shown after its name: "Kings (3rd)".
+  const places = useMemo(() => new Map(data.standings.map((s, i) => [s.team, i + 1])), [data.standings]);
   const team = teams.find((name) => slugify(name) === teamFromPath) || '';
   const now = winnipegNow();
   const { today, upcoming, past } = splitLeagueGames(team ? gamesForTeam(data.games, team) : data.games, now);
@@ -90,19 +92,19 @@ export default function LeagueSchedule({
       {isStale(data.updated) && <StaleBanner />}
       <h2>Today</h2>
       {today.length ? (
-        <GameList games={today} now={notPostedFrom} teamLink={teamLink} />
+        <GameList games={today} now={notPostedFrom} teamLink={teamLink} places={places} />
       ) : (
         <p className="note">{team ? `No ${team} game today.` : `No ${league.name} games today.`}</p>
       )}
       <Tabs value={tab} onChange={setTab} tabs={TABS} />
       {tab === 'upcoming' ? (
-        <LongGameList key="upcoming" games={upcoming} empty="No upcoming games posted yet." teamLink={teamLink} />
+        <LongGameList key="upcoming" games={upcoming} empty="No upcoming games posted yet." teamLink={teamLink} places={places} />
       ) : (
         <>
           {!scoresOn && (
             <p className="note">Hockey Winnipeg doesn’t post game scores for this division, only the standings.</p>
           )}
-          <LongGameList key="past" games={past} empty="No games played yet." now={notPostedFrom} teamLink={teamLink} />
+          <LongGameList key="past" games={past} empty="No games played yet." now={notPostedFrom} teamLink={teamLink} places={places} />
         </>
       )}
     </>

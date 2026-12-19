@@ -776,6 +776,12 @@ select:disabled {
   text-decoration: underline;
 }
 
+.team-place {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
 .where {
   color: var(--muted);
   font-size: 0.82rem;
