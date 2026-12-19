@@ -641,6 +641,72 @@ select:disabled {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
+/* ---------- Loading placeholders (Skeletons.jsx) ---------- */
+
+.skeleton {
+  display: block;
+  background: var(--skeleton);
+  border-radius: 6px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.skeleton-bar {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* The bars stand in for text, so a line keeps its height; the chips are already circles. */
+.chip.skeleton {
+  border-radius: 50%;
+}
+
+.skeleton-tabs {
+  height: 48px;
+  margin-top: 14px;
+  border-radius: var(--radius-control);
+}
+
+.skeleton-after-tabs {
+  margin-top: 12px;
+}
+
+.skeleton-game {
+  height: var(--skeleton-game-height);
+}
+
+.skeleton-date {
+  width: 52px;
+  height: 46px;
+  margin: 0 auto;
+}
+
+.skeleton-lines {
+  display: grid;
+  gap: 8px;
+}
+
+.skeleton-line {
+  width: 60%;
+  height: 14px;
+}
+
+.skeleton-line.short {
+  width: 35%;
+  height: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
 /* ---------- Game list ---------- */
 
 .games {

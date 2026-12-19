@@ -45,6 +45,8 @@
   --card-accent: var(--brand-red); /* stripe on top of the team summary card */
   --tab-active-bg: var(--brand-navy);
   --tab-active-text: #fff;
+  --skeleton: #e6e9ee; /* loading placeholders */
+  --skeleton-game-height: 74px; /* one game row */
   --new-dot: var(--brand-red); /* pulsing dot and "New" label on the League Schedule button */
   --row-selected-bg: #e6eef7;
   --row-selected-marker: var(--brand-red);

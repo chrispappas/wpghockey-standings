@@ -7,7 +7,8 @@ import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
 import PingerCard from './components/PingerCard.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
-import LeagueSchedule from './components/LeagueSchedule.jsx';
+import LeagueSchedule, { ScheduleIntro } from './components/LeagueSchedule.jsx';
+import { ScheduleSkeleton, TeamSkeleton } from './components/Skeletons.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useFavourites } from './hooks/useFavourites.js';
 import { useJson } from './hooks/useJson.js';
@@ -79,6 +80,19 @@ export default function App() {
   );
 
 
+  // While loading: the division picker (a disabled placeholder until the list arrives) and an empty team picker.
+  const loadingPickers = (
+    <div className={singleLeague ? 'pickers single' : 'pickers'}>
+      {!singleLeague &&
+        (leaguePicker || (
+          <select disabled aria-label="Choose a division">
+            <option>Loading…</option>
+          </select>
+        ))}
+      <TeamPicker teams={[]} />
+    </div>
+  );
+
   if (onHome) {
     const lastLeague = leagues?.find((l) => l.id === readStored('league'));
     return (
@@ -132,13 +146,12 @@ export default function App() {
             favourites={favourites}
             onToggleFavourite={toggleFavourite}
           />
+        ) : division.status === 'error' || index.status === 'error' ? (
+          leaguePicker && <div className="pickers single">{leaguePicker}</div>
+        ) : onSchedule ? (
+          <ScheduleSkeleton intro={<ScheduleIntro />} pickers={loadingPickers} />
         ) : (
-          leagues && (
-            <div className={leaguePicker ? 'pickers' : 'pickers single'}>
-              {leaguePicker}
-              <TeamPicker teams={[]} />
-            </div>
-          )
+          <TeamSkeleton pickers={loadingPickers} />
         )}
         <h2>New game</h2>
         <PingerCard wide />

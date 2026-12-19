@@ -32,6 +32,17 @@ function LongGameList({ games, empty, now, teamLink }) {
   );
 }
 
+/** The line above the schedule's pickers ("tap" on touch screens, "click" with a mouse). */
+export function ScheduleIntro() {
+  return (
+    <p className="schedule-intro">
+      Every game in the division, today’s first. Pick a team to see only theirs, or{' '}
+      <span className="say-tap">tap</span>
+      <span className="say-click">click</span> a team name to open its page.
+    </p>
+  );
+}
+
 /**
  * Every game in one division: today's games on top, then tabs for upcoming and past games. Rows look like the
  * team page's, but show both teams ("Visitor @ Home"). Team names link to `pathFor(team)`.
@@ -66,11 +77,7 @@ export default function LeagueSchedule({
 
   return (
     <>
-      <p className="schedule-intro">
-        Every game in the division, today’s first. Pick a team to see only theirs, or{' '}
-        <span className="say-tap">tap</span>
-        <span className="say-click">click</span> a team name to open its page.
-      </p>
+      <ScheduleIntro />
       <div className={leaguePicker ? 'pickers' : 'pickers single'}>
         {leaguePicker}
         <TeamPicker

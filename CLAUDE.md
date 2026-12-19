@@ -128,6 +128,9 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   picker that filters games and always starts at "All Teams" (never stored; user), today's games on top, then Upcoming / Past tabs
   (20 at a time, `LEAGUE_GAMES_SHOWN`). Rows are `GameRow` without a `team`: "Visitor @ Home", score visitor–home.
   Team pages have a navy "League Schedule" button to the right of the Games / Standings tabs (`.tabs-row`).
+- **Loading skeletons** (user, Dec 19, 2026; `Skeletons.jsx`): while a division loads, the team and schedule
+  pages show pulsing placeholders shaped like their content so nothing shifts. The summary card skeleton reuses
+  the real card's classes (labels kept, bars for values, no share/fav); game rows use `--skeleton-game-height`.
 - Only the next upcoming game shows; the rest sit behind "Show N more" (`UPCOMING_SHOWN`).
 - Upcoming games show the opponent's record (W-L-T, `formatRecord`) and streak on the right, plus GF/GA on a
   second line, which is hidden at 360px and below because it pushes opponent names onto two lines.
