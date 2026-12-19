@@ -45,7 +45,7 @@ export function ScheduleIntro() {
 
 /** Under the tabs: what the "(1st)" after each team name means. */
 export function RankNote() {
-  return <p className="note rank-note">(1st) is each team’s place in the standings as of the last update.</p>;
+  return <p className="note rank-note">(1st) is each team’s current place in the standings as of the last update.</p>;
 }
 
 /**
