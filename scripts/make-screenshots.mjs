@@ -28,6 +28,7 @@ const SHOTS = [
     path: '/u15-a2-nbc/winterhawks-white',
     script: `[...document.querySelectorAll('.tabs button')].find((b) => b.textContent === 'Standings').click()`,
   },
+  { file: 'schedule.png', path: '/u15-a2-nbc/schedule' },
 ];
 
 const profile = mkdtempSync(join(tmpdir(), 'wpghockey-chrome-'));
@@ -81,6 +82,8 @@ try {
     while (!events.includes('Page.loadEventFired')) await sleep(100);
     await run('document.fonts.ready');
     await sleep(1500); // let the data load and render
+    // Hide the header's Install button: these pictures are shown inside the install panel itself.
+    await run(`document.head.insertAdjacentHTML('beforeend', '<style>.install{display:none}</style>')`);
     if (script) {
       await run(script);
       await sleep(500);

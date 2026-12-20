@@ -53,6 +53,13 @@
    "type": "image/png",
    "form_factor": "narrow",
    "label": "Division standings"
+  },
+  {
+   "src": "/screenshots/schedule.png",
+   "sizes": "824x1830",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Every game in a division, today's first"
   }
  ]
 }

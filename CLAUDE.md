@@ -43,7 +43,7 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   Apple touch icon and tab icon are the puck on navy. The 32px tab icon leaves out the leaf and lays the logo's
   "WPG HKY" over the puck, 94% of the icon's width with a black outline (user, Dec 9, 2026; picked from four
   tries: smaller letters inside the puck were too soft, full-width ones hid the puck). The installed app is named "WPG HKY" (manifest
-  `name`/`short_name`, and the config's `appName` for iPhones' `apple-mobile-web-app-title`). Its manifest `description` equals the config's `share.description`, and three phone screenshots
+  `name`/`short_name`, and the config's `appName` for iPhones' `apple-mobile-web-app-title`). Its manifest `description` equals the config's `share.description`, and four phone screenshots
   (`public/screenshots/`, retaken from the live site by `npm run screenshots`, `scripts/make-screenshots.mjs`) make
   Android show the larger install panel with that description. The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
   hockey nets, a rink, a Winnipeg outline and a Perimeter Highway map as logos; don't offer them again.
