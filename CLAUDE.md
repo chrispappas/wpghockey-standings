@@ -108,6 +108,11 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   Favourites show as plain red text links with a maple leaf (no button styling; user) above the pickers (and at the top
   of the home page), in the order added; the one on screen is bold, not hidden. No division name on a
   one-division site. With none saved, team pages show a one-line hint pointing to the leaf button instead. The leaf replaced a star (user, Dec 7, 2026); it is the Canadian flag's, in `LeafIcon.jsx`.
+- **Install button** (user, Dec 20, 2026): a small square download icon with "INSTALL" under it, at the right
+  of the header (`InstallButton.jsx`, `useInstall.js`). Chrome/Edge: shown only after `beforeinstallprompt`,
+  opens the browser's install dialog. iPhone/iPad: a popover with the Share > Add to Home Screen steps. Hidden
+  when running installed or in browsers that can't install. No service worker yet; add one if Android never
+  offers install.
 - **Share button** (user, Dec 8, 2026) beside the leaf on the team summary card (`ShareButton.jsx`): the browser's
   own share sheet (`navigator.share`, page title + address) for WhatsApp, Messages, Copy etc.; where that's missing
   (Firefox on a computer, Chrome on Linux) it copies the link and shows "Copied". No third-party package (user).

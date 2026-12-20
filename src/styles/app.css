@@ -116,6 +116,78 @@ h2 {
   margin: 3px 0 0;
 }
 
+/* Install button: a small square on the header's right; on iPhones it opens a popover with the steps. */
+.install {
+  position: relative;
+  margin-left: auto;
+  flex: none;
+}
+
+/* The whole button (square and the "INSTALL" under it) is the tap target. */
+.install-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  font: inherit;
+  color: var(--header-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.install-box {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9px;
+}
+
+.install-button:hover .install-box {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.install-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--header-subtext);
+}
+
+.install-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: 250px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 0.88rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.install-popover ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.install-popover li + li {
+  margin-top: 4px;
+}
+
+.install-share-icon {
+  vertical-align: -3px;
+  color: var(--accent);
+}
+
 /* Home page: taller, with a bigger logo and title and the site's tagline under the title */
 .top-large .top-inner {
   padding-top: var(--header-large-padding);

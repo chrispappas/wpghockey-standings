@@ -1,9 +1,11 @@
 import site from '@site';
+import InstallButton from './InstallButton.jsx';
 import NavLink from './NavLink.jsx';
 
 /**
  * Site logo (if the site has one), `title`, an optional `tagline` and the "Updated …" line. With `homePath`, the
- * logo and title link home. `large` (the home page) makes the header taller with a bigger logo and title.
+ * logo and title link home. `large` (the home page) makes the header taller with a bigger logo and title. An
+ * install button sits on the right where the browser can install the site as an app.
  */
 export default function Header({ title, tagline, subtitle, homePath, navigate, large = false }) {
   const logo = site.logo && (
@@ -41,6 +43,7 @@ export default function Header({ title, tagline, subtitle, homePath, navigate, l
           )}
           <p className="subtitle">{subtitle}</p>
         </div>
+        <InstallButton />
       </div>
     </header>
   );
