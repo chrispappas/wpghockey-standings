@@ -59,7 +59,9 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Refresh every hour from 7am to 1am Winnipeg time** (`0 0-6,12-23 * * *` UTC, 19 runs a day; user, Dec 8,
   2026; it was every 3 hours), nothing overnight; the Worker sends an honest User-Agent. The cron must never run
   more often than hourly (user, Dec 2026); ask before changing it. **KV free plan: 1,000 writes/day for the
-  whole account.** A cycle writes `index` plus one `div:<id>` per division (~30, ~570/day);
+  whole account.** A cycle writes `index`, plus `div:<id>` only for divisions whose
+  data changed (times aside) or whose saved copy is `RESAVE_AFTER_HOURS` (6) old, so `updated` keeps the 24 h stale
+  banner away (user, Dec 19, 2026; ~19 + ~120 + changes a day, was ~570);
   `schedule:<id>` is written only when its rows change, and the last good schedule-page read is
   `index.schedule_checked` (that's what the 24 h schedule warning uses). Don't add per-cycle writes without
   redoing this sum. Doing all ~31 pages in one invocation would exceed the Workers free-plan 10 ms CPU limit, so the
