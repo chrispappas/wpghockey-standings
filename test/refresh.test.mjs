@@ -133,7 +133,7 @@ test('division job merges results with the schedule', async () => {
   const { memory, deps } = setup();
   await refreshDirectory(deps);
   const r = await refreshDivision('u15-a2-nbc', deps);
-  assert.deepEqual(r, { job: 'u15-a2-nbc', teams: 11, games: 55, unplayed: 21, warnings: [] });
+  assert.deepEqual(r, { job: 'u15-a2-nbc', saved: true, teams: 11, games: 55, unplayed: 21, warnings: [] });
   const data = get(memory, 'div:u15-a2-nbc');
   const reference = JSON.parse(read('./u15-a2-nbc-data.json'));
   assert.deepEqual(data.games, reference.games);
@@ -141,6 +141,27 @@ test('division job merges results with the schedule', async () => {
   assert.equal(data.has_results, true);
   assert.equal(data.source, `${SITE}a2-u15-nbc`);
   assert.equal(data.updated, '2026-12-06T19:00:00.000Z');
+});
+
+test('division job only saves when something changed, or when the saved copy is old', async () => {
+  const { memory, deps } = setup();
+  await refreshDirectory(deps);
+  await refreshDivision('u15-a2-nbc', deps);
+  const first = memory.get('div:u15-a2-nbc');
+
+  const hourLater = { ...deps, now: new Date('2026-12-06T20:00:00Z') };
+  await refreshDirectory(hourLater); // moves schedule_checked on, which alone isn't a change
+  assert.equal((await refreshDivision('u15-a2-nbc', hourLater)).saved, false);
+  assert.equal(memory.get('div:u15-a2-nbc'), first);
+
+  const changed = setup({ ...PAGES, [`${SITE}a2-u15-nbc`]: PAGES[`${SITE}a2-u15-nbc`].replace('Winterhawks White', 'Winterhawks Whyte') });
+  changed.memory.set('index', memory.get('index'));
+  changed.memory.set('div:u15-a2-nbc', first);
+  assert.equal((await refreshDivision('u15-a2-nbc', { ...changed.deps, now: hourLater.now })).saved, true);
+
+  const later = { ...deps, now: new Date('2026-12-07T01:00:00Z') }; // RESAVE_AFTER_HOURS after the first save
+  assert.equal((await refreshDivision('u15-a2-nbc', later)).saved, true);
+  assert.equal(get(memory, 'div:u15-a2-nbc').updated, '2026-12-07T01:00:00.000Z');
 });
 
 test('division job: female divisions have no schedule; standings-only pages are believed only the first time', async () => {

@@ -8,7 +8,9 @@
 //   schedule:<id>    that division's raw schedule rows, for its next refresh; `updated` is when they last changed
 //
 // The free plan allows 1,000 storage writes a day (the whole account). A division's schedule rows are written
-// only when they change, so a refresh cycle costs about one write per division plus the index.
+// only when they change. A division's data is written when it changes, or when its saved copy is
+// RESAVE_AFTER_HOURS old (so `updated` keeps saying refreshes are working and the stale banner stays away), so a
+// cycle usually costs the index plus a write for each division that has new scores.
 //
 // Two kinds of job. "directory" re-reads the division lists and the schedule page. Each division's own job
 // reads its results page and its stored schedule rows. Each job runs as its own Worker invocation (a queue
@@ -24,6 +26,12 @@ import { groupScheduleRows, mergeSchedule, parseSchedule, scheduleFromGames } fr
 export const CYCLE_HOURS = 1;
 export const DIVISION_SPACING_SECONDS = 10;
 const SCHEDULE_STALE_HOURS = 24;
+// An unchanged division is saved again once its stored copy is this old. Must stay well under the client's
+// STALE_AFTER_HOURS (24) so a quiet division never shows the stale banner.
+export const RESAVE_AFTER_HOURS = 6;
+
+// Everything in a division's data except the times that move on every refresh.
+const content = ({ updated, schedule_updated, ...rest }) => JSON.stringify(rest);
 
 // A cycle starts on the hour and is done a few minutes later (the directory job, then ~31 division jobs
 // DIVISION_SPACING_SECONDS apart, about 5 minutes). Browsers and Cloudflare's cache keep the data until
@@ -164,9 +172,13 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
     ...(stored ? { schedule_source: stored.source, schedule_updated: scheduleChecked } : {}),
   };
   // Only reached when the results page parsed, so a bad scrape never overwrites good data.
-  await store.put(`div:${id}`, JSON.stringify(out));
+  const unchanged = previous && content(previous) === content(out);
+  const recent = previous && (now - new Date(previous.updated)) / 36e5 < RESAVE_AFTER_HOURS;
+  const saved = !(unchanged && recent); // unchanged and saved recently: skip the write
+  if (saved) await store.put(`div:${id}`, JSON.stringify(out));
   return {
     job: id,
+    saved,
     teams: out.standings.length,
     games: out.games.length,
     unplayed: out.games.filter((g) => !g.played).length,
