@@ -219,6 +219,40 @@ The parsers are tested against saved copies of the real pages (`test/live-page.h
 `test/schedule-page.html`). If a site changes and refreshes start failing (`/refresh` shows the error, and a
 schedule problem shows up in `warnings`), save a new copy and update the tests.
 
+## Alerts when refreshes fail
+
+Two Cloudflare **monitors** watch the Worker's logs and email you. They live in the Cloudflare account, not in this
+repo: dashboard > Observability > Alerts > Monitors.
+
+| Monitor | Emails when | Usual cause |
+|---|---|---|
+| wpghockey: data is stale | the Worker logged a `stale:` error in the last 7 hours | one or more pages have failed for over 12 hours |
+| wpghockey: refreshes stopped | there was no `refresh ok` in the last 7 hours | the cron or queue stopped, or the Worker is crashing |
+
+Each repeats once a day until it's fixed. Single failures are normal (Hockey Winnipeg's server has bad moments) and
+don't send anything: the Worker only logs `stale:` once the saved copy is 12 hours old (`STALE_ALERT_HOURS` in
+`worker/refresh.js`), which leaves about 12 hours before visitors see the out-of-date banner. After a fix, the
+"stale" monitor can take up to 7 hours to clear.
+
+**When you get one:** dashboard > Workers & Pages > wpghockey-standings > Observability, and search for `stale:` to
+see what isn't updating and `failed` to see why. Or open `/refresh?key=...&league=<division id>` (above).
+
+**To set them up again** (Create a Monitor > Threshold > custom SQL), with your account ID (`npx wrangler whoami`)
+in place of `<ACCOUNT_ID>`. Both: evaluation window 7h, execution interval 30m, repeat notification 24h, your email.
+Seven hours is just over the overnight pause (1am to 7am), so change it if the cron hours change.
+
+- **Data is stale**, triggers when the result is `> 0`:
+
+  ```sql
+  SELECT COUNT(*) AS value FROM logs.workersLogs WHERE accountTag = '<ACCOUNT_ID>' AND scriptName = 'wpghockey-standings' AND timestamp >= NOW() - INTERVAL '7' HOUR AND message LIKE 'stale:%'
+  ```
+
+- **Refreshes stopped**, triggers when the result is `< 1`:
+
+  ```sql
+  SELECT COUNT(*) AS value FROM logs.workersLogs WHERE accountTag = '<ACCOUNT_ID>' AND scriptName = 'wpghockey-standings' AND timestamp >= NOW() - INTERVAL '7' HOUR AND message LIKE 'refresh ok%'
+  ```
+
 ## Old addresses and other subdomains
 
 These forward to wpghockey.ca with Cloudflare **Redirect Rules**, set up by hand in the dashboard (not in this

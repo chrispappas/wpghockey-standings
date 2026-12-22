@@ -9,6 +9,7 @@ import {
   DIRECTORY,
   DIVISION_SPACING_SECONDS,
   divisionMessages,
+  findStale,
   refreshDirectory,
   refreshDivision,
   secondsUntilCycleDone,
@@ -187,4 +188,29 @@ test('data is cached until 10 minutes past the next hour', () => {
   assert.equal(at('2026-12-08T14:10:00Z'), 60 * 60); // this cycle is done: keep until the next one is
   assert.equal(at('2026-12-08T14:45:00Z'), 25 * 60);
   assert.equal(at('2026-12-08T23:30:00Z'), 40 * 60); // across midnight UTC
+});
+
+test('stale data is reported only after 12 hours without a good read', async () => {
+  const { memory, deps } = setup();
+  const at = (time) => ({ ...deps, now: new Date(time) });
+  await refreshDirectory(deps); // 19:00Z
+  await refreshDivision('u15-a2-nbc', deps);
+  for (const job of [DIRECTORY, 'u15-a2-nbc']) {
+    assert.deepEqual(await findStale(job, at('2026-12-07T06:59:00Z')), [], `${job}: a short failure is not reported`);
+  }
+  assert.deepEqual(await findStale('u15-a2-nbc', at('2026-12-07T08:00:00Z')), ['u15-a2-nbc last updated 13 hours ago']);
+  assert.equal((await findStale(DIRECTORY, at('2026-12-07T08:00:00Z'))).length, 4, 'the index, both lists and the schedule');
+  assert.deepEqual(await findStale('u11-a1', deps), ['u11-a1 last updated never']);
+
+  // The directory job works, but one list and the schedule page keep failing: only those two are reported.
+  const { [`${SITE}female-standings-list`]: _list, [`${SITE}a-male-team-schedules`]: _schedule, ...rest } = PAGES;
+  const broken = setup(rest);
+  const { lists_checked: _checked, ...oldIndex } = get(memory, 'index'); // as saved before lists_checked existed
+  broken.memory.set('index', JSON.stringify(oldIndex));
+  const later = { ...broken.deps, now: new Date('2026-12-07T08:00:00Z') };
+  await refreshDirectory(later);
+  assert.deepEqual(await findStale(DIRECTORY, later), [
+    `${SITE}female-standings-list last updated 13 hours ago`,
+    `${SITE}a-male-team-schedules last updated 13 hours ago`,
+  ]);
 });

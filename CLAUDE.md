@@ -83,6 +83,12 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>` (that division's raw
   schedule rows). Before the first refresh the Worker falls back to the seed files (`sites/wpghockey/public/`). The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
   serving errors.
+- **Alerts when refreshes fail** (user, Dec 22, 2026; wanted Cloudflare's own alerting, not a GitHub Actions check):
+  two Cloudflare Monitors (beta; set up in the account, settings in the README) query the Worker's logs and email the
+  user: any `stale:` error, or no `refresh ok`, in 7 hours. Keep those log words, `[observability.logs]` and the
+  monitors in step, and the 7 h window over the overnight pause. `findStale` logs `stale:` only when a page hasn't
+  been read OK for `STALE_ALERT_HOURS` (12), since brief failures are common (9 in the week before) and recover by
+  themselves. It adds no KV writes (`index.lists_checked` goes in the existing write).
 - **Trust the site's standings order** instead of re-sorting (it is consistent with points, then fewest goals
   against, not goal difference).
 - **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
@@ -248,7 +254,6 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
 
 - Female schedules (upcoming games) need the Ninja Tables AJAX endpoint; not attempted.
 
-- Alert when refreshes keep failing (the site otherwise goes quietly stale).
 - Season rollover guard: a new season shrinks the games list, and any valid parse replaces the data.
 - Overtime/shootout handling if non-zero OTL appears.
 - Extras: "next game" highlight, show schedule `comment` (e.g. "Rink Change") as a tag, playoffs view; optional ESLint/Prettier, TypeScript,
