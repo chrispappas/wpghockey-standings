@@ -5,7 +5,8 @@
 //   index                 {"updated", "leagues": [{ id, name, group, url }]}         served as /leagues.json
 //   div:<id>              one division's standings and games                        served as /data/<id>.json
 //   schedule:<id>:<page>  that division's raw rows from one schedule page (page ids are in divisions.js), for its
-//                         next refresh; `updated` is when they last changed
+//                         next refresh; `updated` is when they last changed. `splits` has the rows of groups
+//                         split off it that aren't in the division lists yet ({ "U15 A2 - Int": rows })
 //   checked:<page>        when that schedule page was last read OK
 //
 // Each job writes only its own keys. KV can hand back a copy up to a minute old, so two jobs that read, changed
@@ -21,7 +22,7 @@
 // invocation (a queue message, see worker/index.js), which keeps each one inside the free plan's 10 ms CPU limit.
 import { divisionId, parseDivisionList, SCHEDULES, sortLeagues, SOURCES } from './divisions.js';
 import { parsePage } from './parse.js';
-import { mergeSchedule, parseSchedule, readSchedulePage, scheduleFromGames } from './schedule.js';
+import { mergeSchedule, parentDivision, parseSchedule, readSchedulePage, resolveSplits, scheduleFromGames } from './schedule.js';
 
 // Every CYCLE_HOURS the cron queues the directory job; when it finishes, it queues one job per schedule page,
 // then one per division, JOB_SPACING_SECONDS apart, so hockeywinnipeg.ca sees one page request at a time.
@@ -109,34 +110,48 @@ export async function refreshDirectory({ store, fetchPage, now = new Date(), onl
 export async function refreshSchedule(pageId, { store, fetchPage, now = new Date(), only = null }) {
   const page = SCHEDULES.find((p) => p.id === pageId);
   if (!page) throw new Error(`Unknown schedule page "${pageId}"`);
-  const groups = Object.entries(await readSchedulePage(page.url, fetchPage)).filter(([name]) => isWanted(divisionId(name), only));
+  const leagues = (await readJson(store, 'index'))?.leagues.filter((l) => l.group === page.group) || [];
+  const names = leagues.map((l) => l.name);
+  const listed = new Set(leagues.map((l) => l.id));
+
+  // The second half splits some divisions ("U15 A2 - Int") before they have a standings page of their own. Those
+  // rows are kept with the division they came from.
+  const divisions = {}; // name -> { html, splits }
+  const unlisted = [];
+  for (const [name, html] of Object.entries(await readSchedulePage(page.url, fetchPage))) {
+    const isListed = listed.has(divisionId(name));
+    const parent = isListed ? undefined : parentDivision(name, names);
+    if (!isWanted(divisionId(parent || name), only)) continue;
+    if (!isListed) unlisted.push(name);
+    const entry = (divisions[parent || name] ||= {});
+    if (parent) (entry.splits ||= {})[name] = html;
+    else entry.html = html;
+  }
 
   let changed = 0;
-  for (const [name, html] of groups) {
+  for (const [name, { html, splits }] of Object.entries(divisions)) {
     const key = `schedule:${divisionId(name)}:${pageId}`;
-    if ((await readJson(store, key))?.html === html) continue; // unchanged: save a write
-    await store.put(key, JSON.stringify({ updated: now.toISOString(), html }));
+    const old = await readJson(store, key);
+    if (old && JSON.stringify([old.html, old.splits]) === JSON.stringify([html, splits])) continue; // unchanged: save a write
+    await store.put(key, JSON.stringify({ updated: now.toISOString(), html, splits }));
     changed++;
   }
   await store.put(`checked:${pageId}`, JSON.stringify(now.toISOString()));
 
-  // The second half splits some divisions ("U15 A2 - Int") before they have a standings page of their own.
-  const listed = new Set((await readJson(store, 'index'))?.leagues.map((l) => l.id));
-  const unlisted = groups.map(([name]) => name).filter((name) => !listed.has(divisionId(name)));
   return {
     job: SCHEDULE_JOB + pageId,
-    divisions: groups.length,
+    divisions: Object.keys(divisions).length,
     changed,
     warnings: unlisted.length ? [`Scheduled but not in the division lists: ${unlisted.join(', ')}`] : [],
   };
 }
 
-/** One division's stored rows from each schedule page that has any: [{ url, html, checked }]. */
+/** One division's stored rows from each schedule page that has any: [{ url, html, splits, checked }]. */
 async function storedSchedules(store, league) {
   const pages = await Promise.all(
     SCHEDULES.filter((p) => p.group === league.group).map(async ({ id, url }) => {
       const [rows, checked] = await Promise.all([readJson(store, `schedule:${league.id}:${id}`), readJson(store, `checked:${id}`)]);
-      return rows && { url, html: rows.html, checked: checked || rows.updated };
+      return rows && { url, html: rows.html, splits: rows.splits || {}, checked: checked || rows.updated };
     }),
   );
   return pages.filter(Boolean);
@@ -161,11 +176,24 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
   }
 
   const stored = await storedSchedules(store, league);
+  const teams = data.standings.map((s) => s.team);
+  const listed = new Set(index.leagues.map((l) => l.id));
   let schedule = [];
+  let splits = [];
   try {
-    schedule = stored.flatMap((page) => parseSchedule(page.html, data.division));
+    for (const page of stored) {
+      const own = page.html ? parseSchedule(page.html, data.division) : [];
+      schedule.push(...own);
+      // Once a group is in the division lists it is a division of its own, and no longer belongs here.
+      const waiting = Object.fromEntries(Object.entries(page.splits).filter(([name]) => !listed.has(divisionId(name))));
+      for (const { name, games, teams: members, shown } of resolveSplits(waiting, own, teams)) {
+        if (shown) schedule.push(...games);
+        splits.push({ name, teams: members, shown, url: page.url });
+      }
+    }
   } catch (e) {
     schedule = scheduleFromGames(previous?.games || []);
+    splits = previous?.splits || [];
     data.warnings.push(`Schedule not used: ${e.message}`);
   }
   // No rows stored yet (every schedule job so far failed): keep the upcoming games we already had.
@@ -175,7 +203,7 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
   }
   data.games = mergeSchedule(data.games, schedule);
 
-  const known = new Set(data.standings.map((s) => s.team));
+  const known = new Set(teams);
   for (const g of data.games) {
     for (const name of [g.home, g.visitor]) {
       if (!known.has(name)) data.warnings.push(`Team "${name}" is in the games but not in standings`);
@@ -189,6 +217,7 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
     has_results: data.has_results,
     standings: data.standings,
     games: data.games,
+    ...(splits.length ? { splits } : {}),
     warnings: [...new Set(data.warnings)],
     updated: now.toISOString(),
     source: league.url,

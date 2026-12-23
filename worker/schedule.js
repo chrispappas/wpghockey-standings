@@ -152,6 +152,26 @@ export function parseSchedule(html, division) {
   return [...games.values()].sort((a, b) => a.datetime.localeCompare(b.datetime));
 }
 
+/** The listed division a split-off group came from: "U15 A2 - Int" -> "U15 A2". Undefined if there isn't one. */
+export const parentDivision = (name, listedNames) => listedNames.find((listed) => name.startsWith(`${listed} - `));
+
+/**
+ * Groups a new schedule splits off a division before they have a standings page. `splits` is { name: rows },
+ * `own` the division's own games on the same page, `standingsTeams` its teams. A group's games can go with the
+ * division (`shown`) only if every team is in the division's standings and none is also in another group or still
+ * in the division's own schedule: the same name twice means two different teams, whose games would get mixed up.
+ */
+export function resolveSplits(splits, own, standingsTeams) {
+  const teamsIn = (games) => [...new Set(games.flatMap((g) => [g.home, g.visitor]))].sort();
+  const groups = Object.entries(splits).map(([name, html]) => {
+    const games = parseSchedule(html, name);
+    return { name, games, teams: teamsIn(games) };
+  });
+  const everywhere = [...teamsIn(own), ...groups.flatMap((g) => g.teams)];
+  const once = (team) => everywhere.indexOf(team) === everywhere.lastIndexOf(team);
+  return groups.map((g) => ({ ...g, shown: g.teams.every((t) => standingsTeams.includes(t) && once(t)) }));
+}
+
 const sameGame = (a, b) => a.datetime.slice(0, 10) === b.datetime.slice(0, 10) && a.home === b.home && a.visitor === b.visitor;
 
 /**

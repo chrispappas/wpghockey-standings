@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { divisionId, parseDivisionList, sortLeagues } from '../worker/divisions.js';
 import { parsePage } from '../worker/parse.js';
-import { scheduleDataUrls } from '../worker/schedule.js';
+import { parseSchedule, resolveSplits, scheduleDataUrls } from '../worker/schedule.js';
+import { splitsFor } from '../src/lib/splits.js';
 import {
   DIRECTORY,
   JOB_SPACING_SECONDS,
@@ -148,7 +149,7 @@ test('female schedule: the page points to a JSON copy of its table', async () =>
   await refreshDirectory(deps);
   const r = await refreshSchedule('female-2', deps);
   assert.equal(r.divisions, 2);
-  assert.match(r.warnings[0], /U11 Female A1 - A/);
+  assert.match(r.warnings[0], /U11 Female A1 - A, U11 Female A1 - B/);
   assert.equal((await refreshDivision('u9-female-a1', deps)).games, 36);
   const [first] = get(memory, 'div:u9-female-a1').games;
   assert.equal(first.datetime, '2027-01-02T10:15');
@@ -156,6 +157,54 @@ test('female schedule: the page points to a JSON copy of its table', async () =>
 
   const empty = { ...deps, fetchPage: async (url) => (url.includes('admin-ajax') ? '[]' : deps.fetchPage(url)) };
   await assert.rejects(refreshSchedule('female-2', empty), /empty or has different columns/);
+});
+
+test('a split-off group with no standings page is kept with its division until it is listed', async () => {
+  const { memory, deps } = setup();
+  await refreshDirectory(deps);
+  await refreshSchedule('male-2', deps);
+  assert.ok(!memory.has('schedule:u15-a2-int:male-2'));
+  assert.deepEqual(Object.keys(get(memory, 'schedule:u15-a2:male-2').splits), ['U15 A2 - Int']);
+
+  // A stand-in U15 A2 results page: the U15 A2 - NBC one, with the six Int teams' names in its standings.
+  const int = ['Gimli', 'Lakeside', 'Pequis', 'Stonewall Blue', 'Stonewall Yellow', 'Warren'];
+  const nbc = PAGES[`${SITE}a2-u15-nbc`];
+  const names = parsePage(nbc).standings.map((s) => s.team);
+  const page = int.reduce((html, name, i) => html.replaceAll(`>${names[i]}<`, `>${name}<`), nbc);
+  const u15a2 = { ...deps, fetchPage: async () => page };
+  const before = parsePage(page).games.length;
+  assert.equal((await refreshDivision('u15-a2', u15a2)).games, before + 36);
+  const [split] = get(memory, 'div:u15-a2').splits;
+  assert.deepEqual(split, { name: 'U15 A2 - Int', teams: int, shown: true, url: `${SITE}a-male-hockey-2nd-half-schedule` });
+
+  // Hockey Winnipeg lists it: its games and the note leave U15 A2, and it gets its own rows.
+  const index = get(memory, 'index');
+  index.leagues.push({ id: 'u15-a2-int', name: 'U15 A2 - Int', group: 'Male', url: `${SITE}int` });
+  memory.set('index', JSON.stringify(index));
+  assert.equal((await refreshDivision('u15-a2', u15a2)).games, before);
+  assert.equal(get(memory, 'div:u15-a2').splits, undefined);
+  assert.deepEqual((await refreshSchedule('male-2', deps)).warnings, []);
+  assert.ok(memory.has('schedule:u15-a2-int:male-2'));
+});
+
+test('split-off groups that share a team name are not mixed together', async () => {
+  const { memory, deps } = setup();
+  await refreshDirectory(deps);
+  await refreshSchedule('female-2', deps);
+  const { splits } = get(memory, 'schedule:u11-female-a1:female-2');
+  const everyone = [...new Set(Object.entries(splits).flatMap(([name, html]) => parseSchedule(html, name).flatMap((g) => [g.home, g.visitor])))];
+  const resolved = resolveSplits(splits, [], everyone);
+  assert.deepEqual(resolved.map((s) => [s.name, s.shown]), [['U11 Female A1 - A', false], ['U11 Female A1 - B', false]]);
+  const alone = { 'U11 Female A1 - A': splits['U11 Female A1 - A'] };
+  assert.equal(resolveSplits(alone, [], everyone)[0].shown, true);
+  assert.equal(resolveSplits(alone, [], everyone.slice(1))[0].shown, false, 'a team missing from the standings');
+
+  // One note for both groups, only for teams in them.
+  const stored = resolved.map(({ name, teams, shown }) => ({ name, teams, shown, url: SITE }));
+  assert.deepEqual(splitsFor(stored).map((n) => n.names.length), [2]);
+  assert.deepEqual(splitsFor(stored, 'Chill')[0].names, ['U11 Female A1 - B']);
+  assert.deepEqual(splitsFor(stored, 'Nobody'), []);
+  assert.deepEqual(splitsFor(undefined), []);
 });
 
 test('division job merges results with the schedule', async () => {

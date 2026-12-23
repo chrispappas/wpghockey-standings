@@ -126,8 +126,9 @@ Common edits:
 - If a division's page changes shape or can't be fetched, the parser throws and that division's **previous good
   data is kept**. If only a schedule page fails, scores still update and the previous upcoming games are kept.
   The site shows a warning banner if the data is more than 24 hours old.
-- When a new schedule splits or adds a division that has no standings page yet, its games aren't shown; the
-  schedule job's log line names it (`Scheduled but not in the division lists`).
+- When a new schedule splits a division ("U15 A2 - Int") before there's a standings page for the new group, its
+  games show under the old division, with a "Schedule change" note, until Hockey Winnipeg lists it. If team names
+  clash between groups, only the note shows. The schedule job's log line names such groups (`Scheduled but not in the division lists`).
 - `sites/wpghockey/public/leagues.json` and `data/` are seed data (Dec 6, 2026), used until the refreshes run.
 
 ## Run it on your computer

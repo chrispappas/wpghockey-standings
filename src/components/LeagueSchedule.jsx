@@ -6,6 +6,7 @@ import { gamesForTeam, isStale, scoresPublished, splitLeagueGames } from '../lib
 import { slugify } from '../lib/route.js';
 import { teamNames } from '../lib/teams.js';
 import GameList from './GameList.jsx';
+import SplitNote from './SplitNote.jsx';
 import StaleBanner from './StaleBanner.jsx';
 import Tabs from './Tabs.jsx';
 import TeamPicker from './TeamPicker.jsx';
@@ -98,6 +99,7 @@ export default function LeagueSchedule({
         />
       </div>
       {isStale(data.updated) && <StaleBanner />}
+      <SplitNote data={data} team={team} />
       <h2>Today</h2>
       {today.length ? (
         <GameList games={today} now={notPostedFrom} teamLink={teamLink} places={places} />

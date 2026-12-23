@@ -7,6 +7,7 @@ import { isStale, recentForm, scoresPublished } from '../lib/games.js';
 import { chooseTeam, teamNames } from '../lib/teams.js';
 import GamesView from './GamesView.jsx';
 import NavLink from './NavLink.jsx';
+import SplitNote from './SplitNote.jsx';
 import StaleBanner from './StaleBanner.jsx';
 import StandingsTable from './StandingsTable.jsx';
 import Tabs from './Tabs.jsx';
@@ -66,6 +67,7 @@ export default function Dashboard({
         <TeamPicker teams={teams} value={team} onChange={selectTeam} />
       </div>
       {isStale(data.updated) && <StaleBanner />}
+      <SplitNote data={data} team={team} />
       {rankIndex >= 0 && (
         <TeamSummary
           standing={data.standings[rankIndex]}

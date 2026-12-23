@@ -191,9 +191,15 @@ them. The "captcha" text in the HTML is the theme's privacy settings, not a chal
 - The female pages have no table in the HTML, only the address of a JSON copy (Ninja Tables admin-ajax, with a
   nonce in it), so that job makes two requests. Columns TSDiv, TSDateOnly, TSTime, TSArena, TST1 (home), TST2
   (visitor). Checked against all 406 female results games: home/visitor agree on every one, time and arena on 405.
-- The second half splits and moves teams before the standings do. "U15 A2 - Int" (6 teams from U15 A2) and "U11
-  Female A1 - A" / "- B" have no standings page as of Dec 22, 2026, so their games aren't shown; the schedule
-  job warns. Polar Bears Blue and Red are in both A and B, as different teams, so those two can't just be merged.
+- The second half splits and moves teams before the standings do. "U15 A2 - Int" (6 teams from U15 A2, probably
+  "Interlake"; they play only each other) and "U11 Female A1 - A" / "- B" have no standings page as of Dec 22,
+  2026. Until they're in the division lists, such a group's rows are kept with the division it came from
+  (`splits`, `resolveSplits`), and its games show there only if every team is in that division's standings and no
+  team name is in two groups (Polar Bears Blue and Red are in both A and B, as different teams, so those stay
+  hidden). `SplitNote.jsx` puts a "Schedule change" note on the affected teams' pages and the league schedule,
+  pointing to Hockey Winnipeg for authoritative information (user, Dec 22, 2026). All of this stops by itself once
+  the group is listed. Not done: forwarding saved links and favourites (`/u15-a2/gimli`) if the teams then leave
+  U15 A2.
 - Male: Ninja Tables pages (~1 MB each) that render **every division's** schedule into one table in the raw HTML. The
   "Select Division" dropdown and CSV button only filter/export in the browser; there's nothing to call.
 - Parsing all ~3,400 rows costs ~20 ms of CPU, over the free-plan limit. The schedule job only cuts the page
