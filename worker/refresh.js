@@ -2,7 +2,8 @@
 // `fetchPage(url)` function, so tests and scripts/seed.mjs can run them without Cloudflare.
 //
 // Stored keys:
-//   index                 {"updated", "leagues": [{ id, name, group, url }]}         served as /leagues.json
+//   index                 {"updated", "leagues": [{ id, name, group, url }], "lists_checked": { <list page>: time }}
+//                         served as /leagues.json; lists_checked is when each division list was last read OK
 //   div:<id>              one division's standings and games                        served as /data/<id>.json
 //   schedule:<id>:<page>  that division's raw rows from one schedule page (page ids are in divisions.js), for its
 //                         next refresh; `updated` is when they last changed. `splits` has the rows of groups
@@ -35,6 +36,11 @@ const SCHEDULE_STALE_HOURS = 24;
 // An unchanged division is saved again once its stored copy is this old. Must stay well under the client's
 // STALE_AFTER_HOURS (24) so a quiet division never shows the stale banner.
 export const RESAVE_AFTER_HOURS = 6;
+// When something still fails after this long, the Worker logs a "stale:" error, which a Cloudflare monitor turns
+// into an email (README, "Alerts when refreshes fail"). Under the client's 24 h stale banner, and over the ~11 h
+// that a healthy unchanged division can reach by 7am (RESAVE_AFTER_HOURS plus the overnight pause), so one bad
+// refresh never sends an email.
+export const STALE_ALERT_HOURS = 12;
 
 // Everything in a division's data except the times that move on every refresh.
 const content = ({ updated, schedule_updated, ...rest }) => JSON.stringify(rest);
@@ -83,14 +89,17 @@ export async function refreshDirectory({ store, fetchPage, now = new Date(), onl
   const leagues = [];
   const pages = await Promise.allSettled(SOURCES.map((s) => fetchPage(s.list)));
 
+  const listsChecked = { ...previous?.lists_checked };
   for (const [i, source] of SOURCES.entries()) {
     try {
       if (pages[i].status === 'rejected') throw pages[i].reason;
       leagues.push(...parseDivisionList(pages[i].value, source.group).filter((l) => isWanted(l.id, only)));
+      listsChecked[source.list] = now.toISOString();
     } catch (e) {
       const kept = (previous?.leagues || []).filter((l) => l.group === source.group);
       if (!kept.length) throw e; // nothing to fall back on
       leagues.push(...kept);
+      listsChecked[source.list] ??= previous.updated; // saved before lists_checked existed
       warnings.push(`${source.group} division list not updated: ${e.message}`);
     }
   }
@@ -100,7 +109,7 @@ export async function refreshDirectory({ store, fetchPage, now = new Date(), onl
     if (!unique.some((l) => l.id === id)) warnings.push(`Division "${id}" is not in Hockey Winnipeg's lists`);
   }
   if (!unique.length) throw new Error('No divisions to refresh; keeping the last good list');
-  await store.put('index', JSON.stringify({ updated: now.toISOString(), leagues: sortLeagues(unique) }));
+  await store.put('index', JSON.stringify({ updated: now.toISOString(), leagues: sortLeagues(unique), lists_checked: listsChecked }));
   return { job: DIRECTORY, leagues: unique.length, warnings };
 }
 
@@ -256,4 +265,29 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
     unplayed: out.games.filter((g) => !g.played).length,
     warnings: out.warnings,
   };
+}
+
+/**
+ * After a job has run: what it looks after that hasn't been read OK for STALE_ALERT_HOURS, as sentences.
+ * Usually empty, even right after a failure, because most failures clear up by the next refresh.
+ */
+export async function findStale(job, { store, now = new Date() }) {
+  const stale = [];
+  const check = (what, time) => {
+    const hours = (now - new Date(time ?? NaN)) / 36e5;
+    // "not under" rather than "over", so a missing time counts as stale too.
+    if (!(hours < STALE_ALERT_HOURS)) stale.push(`${what} last updated ${time ? `${Math.floor(hours)} hours ago` : 'never'}`);
+  };
+  if (job.startsWith(SCHEDULE_JOB)) {
+    check(job, await readJson(store, `checked:${job.slice(SCHEDULE_JOB.length)}`));
+    return stale;
+  }
+  if (job !== DIRECTORY) {
+    check(job, (await readJson(store, `div:${job}`))?.updated);
+    return stale;
+  }
+  const index = await readJson(store, 'index');
+  check('division list', index?.updated);
+  for (const [url, time] of Object.entries(index?.lists_checked || {})) check(url, time);
+  return stale;
 }
