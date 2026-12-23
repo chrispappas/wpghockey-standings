@@ -1,10 +1,15 @@
-// Parses the hockeywinnipeg.ca "A Male Team Schedules" page and merges its games into the results data.
+// Parses the hockeywinnipeg.ca schedule pages (male and female, first and second half of the season; see
+// SOURCES in divisions.js) and merges their games into the results data.
 //
-// The page renders every division's schedule (3,000+ rows, ~1 MB) into one table; the "Select Division"
+// The male pages render every division's schedule (3,000+ rows, ~1 MB) into one table; the "Select Division"
 // dropdown and CSV button only filter and export it in the browser. Parsing every row costs ~20 ms of CPU,
 // too much for one run on the Workers free plan (10 ms). So the refresh is split in two:
 // groupScheduleRows() cuts the page into raw rows per division with plain string searches (~1.5 ms), and
 // each division's own refresh later runs parseSchedule() on just its rows (~1 ms).
+//
+// The female pages have no table in the HTML. They hold the address of a JSON copy of it, which browsers load
+// and draw (the table plugin, Ninja Tables, can work either way). groupScheduleJson() turns that into the same
+// rows per division. readSchedulePage() handles both kinds, so a page can switch without breaking us.
 //
 // Like parse.js, anything unexpected throws, and the caller keeps the previous good data.
 import { text, norm } from './parse.js';
@@ -65,6 +70,52 @@ export function groupScheduleRows(html) {
   return Object.fromEntries(Object.entries(groups).map(([d, rows]) => [d, rows.join('')]));
 }
 
+// The JSON's names for the columns we use, under the headings the HTML tables have.
+const JSON_COLUMNS = {
+  Division: 'TSDiv',
+  Date: 'TSDateOnly',
+  Time: 'TSTime',
+  Arena: 'TSArena',
+  Home: 'TST1',
+  Visitor: 'TST2',
+  Comment: 'TSComment',
+};
+const escape = (value) => String(value ?? '').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Like groupScheduleRows(), from the JSON copy of a schedule table: [{ TSDiv, TSDateOnly, … }, …]. */
+export function groupScheduleJson(rows) {
+  const keys = Object.values(JSON_COLUMNS);
+  if (!Array.isArray(rows) || !rows.length || !keys.every((k) => k in rows[0])) {
+    throw new Error('Schedule data is empty or has different columns');
+  }
+  const header = `<tr>${Object.keys(JSON_COLUMNS).map((name) => `<th>${name}</th>`).join('')}</tr>`;
+  const groups = {};
+  for (const row of rows) {
+    const division = String(row.TSDiv ?? '').trim();
+    if (division) (groups[division] ||= [header]).push(`<tr>${keys.map((k) => `<td>${escape(row[k])}</td>`).join('')}</tr>`);
+  }
+  if (Object.keys(groups).length < 2) throw new Error('Schedule has fewer than 2 divisions; refusing to use');
+  return Object.fromEntries(Object.entries(groups).map(([d, r]) => [d, r.join('')]));
+}
+
+/** The addresses a page loads its tables' JSON from, if any. Only ones on the page's own site are returned. */
+export function scheduleDataUrls(html, pageUrl) {
+  const found = [...html.matchAll(/"(https?:[^"\s]*ninja_tables_public_action[^"\s]*)"/g)].map((m) => JSON.parse(m[0]));
+  return [...new Set(found)].filter((url) => new URL(url).origin === new URL(pageUrl).origin);
+}
+
+/** Reads a schedule page, wherever it keeps its table: { "U15 A2 - NBC": "<tr><th>…", … }. */
+export async function readSchedulePage(url, fetchPage) {
+  const html = await fetchPage(url);
+  const dataUrls = scheduleDataUrls(html, url);
+  // A table in the HTML wins: the first-half male page has one, plus the address of an unrelated empty table.
+  if (!dataUrls.length || /<tr\b/i.test(html)) return groupScheduleRows(html);
+  const rows = [];
+  // A page can hold more than one table (the first-half female page has a second, empty one).
+  for (const dataUrl of dataUrls) rows.push(...JSON.parse(await fetchPage(dataUrl)));
+  return groupScheduleJson(rows);
+}
+
 /**
  * Returns one division's games, one entry per game, soonest first:
  * [{ home, visitor, arena, datetime, comment }]
@@ -99,6 +150,26 @@ export function parseSchedule(html, division) {
   }
   if (!games.size) throw new Error(`No ${division} games found in schedule; refusing to use`);
   return [...games.values()].sort((a, b) => a.datetime.localeCompare(b.datetime));
+}
+
+/** The listed division a split-off group came from: "U15 A2 - Int" -> "U15 A2". Undefined if there isn't one. */
+export const parentDivision = (name, listedNames) => listedNames.find((listed) => name.startsWith(`${listed} - `));
+
+/**
+ * Groups a new schedule splits off a division before they have a standings page. `splits` is { name: rows },
+ * `own` the division's own games on the same page, `standingsTeams` its teams. A group's games can go with the
+ * division (`shown`) only if every team is in the division's standings and none is also in another group or still
+ * in the division's own schedule: the same name twice means two different teams, whose games would get mixed up.
+ */
+export function resolveSplits(splits, own, standingsTeams) {
+  const teamsIn = (games) => [...new Set(games.flatMap((g) => [g.home, g.visitor]))].sort();
+  const groups = Object.entries(splits).map(([name, html]) => {
+    const games = parseSchedule(html, name);
+    return { name, games, teams: teamsIn(games) };
+  });
+  const everywhere = [...teamsIn(own), ...groups.flatMap((g) => g.teams)];
+  const once = (team) => everywhere.indexOf(team) === everywhere.lastIndexOf(team);
+  return groups.map((g) => ({ ...g, shown: g.teams.every((t) => standingsTeams.includes(t) && once(t)) }));
 }
 
 const sameGame = (a, b) => a.datetime.slice(0, 10) === b.datetime.slice(0, 10) && a.home === b.home && a.visitor === b.visitor;

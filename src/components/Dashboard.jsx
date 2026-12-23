@@ -6,7 +6,9 @@ import { isFavourite } from '../lib/favourites.js';
 import { isStale, recentForm, scoresPublished } from '../lib/games.js';
 import { chooseTeam, teamNames } from '../lib/teams.js';
 import GamesView from './GamesView.jsx';
+import MoveNote from './MoveNote.jsx';
 import NavLink from './NavLink.jsx';
+import SplitNote from './SplitNote.jsx';
 import StaleBanner from './StaleBanner.jsx';
 import StandingsTable from './StandingsTable.jsx';
 import Tabs from './Tabs.jsx';
@@ -29,6 +31,7 @@ export default function Dashboard({
   navigate,
   leaguePicker,
   schedulePath,
+  schedulePathOf,
   favourites,
   onToggleFavourite,
 }) {
@@ -66,6 +69,8 @@ export default function Dashboard({
         <TeamPicker teams={teams} value={team} onChange={selectTeam} />
       </div>
       {isStale(data.updated) && <StaleBanner />}
+      <SplitNote data={data} team={team} />
+      <MoveNote data={data} scheduleUrl={site.notice?.links[league.group] || league.url} schedulePathOf={schedulePathOf} navigate={navigate} />
       {rankIndex >= 0 && (
         <TeamSummary
           standing={data.standings[rankIndex]}

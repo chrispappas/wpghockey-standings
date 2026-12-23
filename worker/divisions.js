@@ -1,8 +1,6 @@
 // The list of divisions ("leagues" in the app). Hockey Winnipeg publishes two lists, each a table with
 // DDiv / League / Schedule Published Date / Link columns: one for male divisions (also shown on every male
-// division page) and one for female divisions. Only the male divisions have a schedule page we can read:
-// the female schedule page loads its table with JavaScript, so female divisions get games from their
-// results page only.
+// division page) and one for female divisions. Each group's schedule is on two pages, one per half season.
 import { extractTables, norm } from './parse.js';
 
 const SITE = 'https://www.hockeywinnipeg.ca/';
@@ -11,10 +9,23 @@ export const SOURCES = [
   {
     group: 'Male',
     list: `${SITE}direct-entry-standings-2`,
-    schedule: `${SITE}a-male-team-schedules`,
+    schedules: [
+      { id: 'male-1', url: `${SITE}a-male-team-schedules` },
+      { id: 'male-2', url: `${SITE}a-male-hockey-2nd-half-schedule` },
+    ],
   },
-  { group: 'Female', list: `${SITE}female-standings-list`, schedule: null },
+  {
+    group: 'Female',
+    list: `${SITE}female-standings-list`,
+    schedules: [
+      { id: 'female-1', url: `${SITE}a-female-team-schedules` },
+      { id: 'female-2', url: `${SITE}a-female-hockey-2nd-half-schedule` },
+    ],
+  },
 ];
+
+/** Every schedule page: [{ id, url, group }]. */
+export const SCHEDULES = SOURCES.flatMap((s) => s.schedules.map((page) => ({ ...page, group: s.group })));
 
 /** "U15 A2 - NBC" -> "u15-a2-nbc". Used in links (#league=u15-a2-nbc), file names and storage keys. */
 export function divisionId(name) {
