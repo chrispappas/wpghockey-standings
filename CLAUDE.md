@@ -62,17 +62,17 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   whole account.** A cycle writes `index`, plus `div:<id>` only for divisions whose
   data changed (times aside) or whose saved copy is `RESAVE_AFTER_HOURS` (6) old, so `updated` keeps the 24 h stale
   banner away (user, Dec 19, 2026; ~19 + ~120 + changes a day, was ~570);
-  `schedule:<id>` is written only when its rows change, and the last good schedule-page read is
-  `index.schedule_checked` (that's what the 24 h schedule warning uses). Don't add per-cycle writes without
+  `schedule:<id>:<page>` is written only when its rows change, and `checked:<page>` (4 a cycle, ~76/day) is the
+  last good read of each schedule page (that's what the 24 h schedule warning uses). Jobs never rewrite each other's keys: KV reads can be a minute old. Don't add per-cycle writes without
   redoing this sum. Doing all ~31 pages in one invocation would exceed the Workers free-plan 10 ms CPU limit, so the
-  work goes through a **Cloudflare Queue** (`JOBS` binding; free plan allows 10,000 operations/day, we use ~1,700):
-  the cron queues the "directory" job (both division lists + the schedule page); when it finishes it queues one
-  job per division, 10 s apart (`divisionMessages`). The consumer takes one message per invocation, one at a
+  work goes through a **Cloudflare Queue** (`JOBS` binding; free plan allows 10,000 operations/day, we use ~1,900):
+  the cron queues the "directory" job (both division lists); when it finishes it queues one job per schedule page
+  (`schedule:male-1` etc.), then one per division, 10 s apart (`cycleMessages`). The consumer takes one message per invocation, one at a
   time, no retries. The schedule also appears in `CYCLE_HOURS`, the footer and home page text, the User-Agent, the
   README and the `/__scheduled` example below: keep them in step.
 - **Data is cached until each refresh is done** (Dec 8, 2026). `/leagues.json` and `/data/*.json` get
   `max-age` = seconds until :10 past the next hour (`secondsUntilCycleDone`, `CYCLE_DONE_MINUTE` in
-  `worker/refresh.js`; a cycle takes ~5 min) and an ETag. The Worker checks `caches.default` before KV (no KV read
+  `worker/refresh.js`; a cycle takes ~6 min) and an ETag. The Worker checks `caches.default` before KV (no KV read
   on a hit; it does nothing on workers.dev) and resets `max-age` on every response so a cached copy never outlives
   :10. The client fetches without `cache: 'no-cache'` so the browser cache counts. Paths in `run_worker_first`
   always run the Worker (Cloudflare's CDN cache sits behind it), so only the browser cache cuts invocations. A
@@ -80,8 +80,8 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   reaches the data centre that served the request; a global purge would need an API token secret (not set up).
 - **Keep last good data.** The parser throws on anything unexpected; the Worker writes KV only after a
   successful parse. KV keys: `index` (division list, served as `/leagues.json`), `div:<id>` (served as
-  `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>` (that division's raw
-  schedule rows). Before the first refresh the Worker falls back to the seed files (`sites/wpghockey/public/`). The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
+  `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>:<page>` (that division's raw
+  rows from one schedule page). Before the first refresh the Worker falls back to the seed files (`sites/wpghockey/public/`). The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
   serving errors.
 - **Trust the site's standings order** instead of re-sorting (it is consistent with points, then fewest goals
   against, not goal difference).
@@ -160,9 +160,6 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   male division page). Female list: https://www.hockeywinnipeg.ca/female-standings-list. Columns DDiv, League,
   Schedule Published Date, Link. Page slugs are old names ("a1-atom-east-standings" = U11 A1), so always use
   the list.
-- The female schedule page (https://www.hockeywinnipeg.ca/a-female-team-schedules) loads its table via a Ninja
-  Tables admin-ajax call with a nonce, not in the raw HTML; not used, so female divisions only have games from
-  their results pages (no upcoming games beyond what those list).
 
 ### Results pages (`worker/parse.js`)
 
@@ -185,13 +182,23 @@ them. The "captcha" text in the HTML is the theme's privacy settings, not a chal
 - The results table also has a per-game OTL column, blank for every game so far (format unknown). The parser keeps
   any non-empty value as `otl` on that game; nothing displays it yet.
 
-### Schedule page (`worker/schedule.js`)
+### Schedule pages (`worker/schedule.js`)
 
-- A Ninja Tables page (~1 MB) that renders **every division's** schedule into one table in the raw HTML. The
+- Four pages (`SOURCES` in `worker/divisions.js`; since Dec 2026): male and female, first half (Oct 30 to Dec 23,
+  `a-male-team-schedules`, `a-female-team-schedules`) and second half (Jan 2 to Feb 22,
+  `a-male-hockey-2nd-half-schedule`, `a-female-hockey-2nd-half-schedule`). No game is on both halves. All are kept:
+  divisions with no results table get their past games from the first half too.
+- The female pages have no table in the HTML, only the address of a JSON copy (Ninja Tables admin-ajax, with a
+  nonce in it), so that job makes two requests. Columns TSDiv, TSDateOnly, TSTime, TSArena, TST1 (home), TST2
+  (visitor). Checked against all 406 female results games: home/visitor agree on every one, time and arena on 405.
+- The second half splits and moves teams before the standings do. "U15 A2 - Int" (6 teams from U15 A2) and "U11
+  Female A1 - A" / "- B" have no standings page as of Dec 22, 2026, so their games aren't shown; the schedule
+  job warns. Polar Bears Blue and Red are in both A and B, as different teams, so those two can't just be merged.
+- Male: Ninja Tables pages (~1 MB each) that render **every division's** schedule into one table in the raw HTML. The
   "Select Division" dropdown and CSV button only filter/export in the browser; there's nothing to call.
-- Parsing all ~3,400 rows costs ~20 ms of CPU, over the free-plan limit. The directory job only cuts the page
+- Parsing all ~3,400 rows costs ~20 ms of CPU, over the free-plan limit. The schedule job only cuts the page
   into raw rows per division with string searches (`groupScheduleRows`, ~1.5 ms) and stores them as
-  `schedule:<id>`; each division's job parses its own rows (~1 ms).
+  `schedule:<id>:<page>`; each division's job parses its own rows (~1 ms).
 - Match the exact division name: `U15 A2` and `U15 A2 - NBC` are different divisions (each has a
   "Winterhawks White").
 - A few placeholder rows have date "1899/12/30" and no time; skipped.
@@ -206,7 +213,7 @@ them. The "captcha" text in the HTML is the theme's privacy settings, not a chal
 - The results page is the source of truth for any game it lists (matched on date + home + visitor; the schedule
   agreed on time and arena for all 36). Schedule games it lacks are added unplayed, with ids starting `s-` and
   `game_no: null`.
-- If the schedule page fails, the last stored `schedule:<id>` rows stay and keep being used (a warning appears
+- If a schedule page fails, its last stored `schedule:<id>:<page>` rows stay and keep being used (a warning appears
   once they're over 24 h old); standings and scores still update. If a results page fails, nothing is written
   for that division.
 
@@ -223,12 +230,12 @@ copy, then fix the parser and its test together.
 site config against its seed data and `wrangler.toml`.
 
 `sites/wpghockey/public/leagues.json` and `data/*.json` are the seed (served until the first KV refresh,
-and by `npm run dev`). `npm run seed` rebuilds it from the live site (~31 fetches,
+and by `npm run dev`). `npm run seed` rebuilds it from the live site (~37 fetches,
 1 s apart); `npm run seed -- <dir>` caches pages in `<dir>`. The lib tests read the wpghockey seed.
 
 To exercise the Worker locally: `npm run build`, then the `worker` entry (port 8787) in `.claude/launch.json`
 (`npx wrangler dev --local --test-scheduled --var REFRESH_KEY:testkey`);
-hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=all` /
+hit `/refresh?key=testkey&league=<id|directory|schedule:male-2>` (runs that job now) or `league=all` /
 `/__scheduled?cron=0+12+*+*+*` (queues a full cycle; watch the dev server log).
 
 ## Open items
@@ -245,8 +252,6 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
   they never write KV; keep it that way. Account workers.dev subdomain: `nexventures`.
 
 ## Backlog (none started)
-
-- Female schedules (upcoming games) need the Ninja Tables AJAX endpoint; not attempted.
 
 - Alert when refreshes keep failing (the site otherwise goes quietly stale).
 - Season rollover guard: a new season shrinks the games list, and any valid parse replaces the data.

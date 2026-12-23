@@ -84,10 +84,10 @@ scripts/make-icons.mjs     Rebuilds the tab and home-screen icons and the link-p
 scripts/make-screenshots.mjs  Retakes the phone screenshots shown in Android's install panel from the live site, using Google Chrome (npm run screenshots).
 worker/                    The Cloudflare Worker:
   index.js                 Starts a refresh every hour (7am to 1am), runs queued jobs, serves the data.
-  refresh.js               The refresh jobs (one for the division lists + schedule, one per division).
+  refresh.js               The refresh jobs (the division lists, each schedule page, each division).
   divisions.js             Reads Hockey Winnipeg's lists of divisions.
   parse.js                 Reads a division's standings/results page into JSON.
-  schedule.js              Reads the schedule page and adds upcoming games.
+  schedule.js              Reads the schedule pages and adds upcoming games.
 test/                      Tests for the helpers, parsers, merge, refresh jobs and site configs.
 wrangler.toml              Cloudflare config (domain, cron, queue, KV).
 ```
@@ -110,9 +110,11 @@ Common edits:
 
 - Every hour from 7am to 1am Winnipeg time (`0 0-6,12-23 * * *`, in UTC) the Worker's cron starts a refresh; nothing runs overnight. The work is split into small jobs
   that go through a Cloudflare Queue, one at a time, so each stays inside the free plan's CPU limit:
-  - first, the two division lists and https://www.hockeywinnipeg.ca/a-male-team-schedules (upcoming games)
+  - first, the two division lists
+  - then the four schedule pages (upcoming games): male and female, first and second half of the season. Their
+    addresses are in `SOURCES` in `worker/divisions.js`; change them there each season if they move
   - then one job per division, 10 seconds apart, each reading that division's standings/results page
-    (`worker/parse.js`). A full refresh takes about 5 minutes.
+    (`worker/parse.js`). A full refresh takes about 6 minutes.
 
   Results go into Workers KV and are served as `/leagues.json` and `/data/<division>.json`.
 - Since the data only changes during a refresh, browsers and Cloudflare's cache keep those files until **10
@@ -122,10 +124,10 @@ Common edits:
   Winnipeg visitors use too); elsewhere, and in browsers that already loaded it, new data appears at 10 past the
   next hour.
 - If a division's page changes shape or can't be fetched, the parser throws and that division's **previous good
-  data is kept**. If only the schedule page fails, scores still update and the previous upcoming games are kept.
+  data is kept**. If only a schedule page fails, scores still update and the previous upcoming games are kept.
   The site shows a warning banner if the data is more than 24 hours old.
-- Female divisions have no upcoming games beyond what their results pages list: the female schedule page loads
-  its table with JavaScript.
+- When a new schedule splits or adds a division that has no standings page yet, its games aren't shown; the
+  schedule job's log line names it (`Scheduled but not in the division lists`).
 - `sites/wpghockey/public/leagues.json` and `data/` are seed data (Dec 6, 2026), used until the refreshes run.
 
 ## Run it on your computer
@@ -207,7 +209,8 @@ npx wrangler secret put REFRESH_KEY
 
 Then open `https://wpghockey.ca/refresh?key=<that string>&league=u15-a2-nbc`. You should see
 `{"ok":true,"job":"u15-a2-nbc","teams":11,"games":55,"unplayed":21,...}` (counts change through the season).
-`league=directory` checks the division lists and schedule page instead, and `league=all` starts a full refresh
+`league=directory` checks the division lists instead, `league=schedule:male-2` (or `male-1`, `female-1`,
+`female-2`) a schedule page, and `league=all` starts a full refresh
 in the background (the same as the hourly one). Any division id works, e.g. `league=u11-a1`. If you see `ok:false`, the error says
 what the parser didn't like (for example, a table it couldn't find or a bot-block response).
 When it works, the reply lists `cache_cleared`: those files were dropped from the nearby Cloudflare cache, so the
