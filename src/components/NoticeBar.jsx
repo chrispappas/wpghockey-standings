@@ -10,12 +10,14 @@ export default function NoticeBar({ notice, group, all = false, today }) {
     <p className="notice-bar">
       {`${notice.text} `}
       {all ? (
-        Object.entries(notice.links).map(([name, url], i) => (
-          <span key={name}>
-            {i > 0 && ' · '}
-            <a href={url}>{name}</a>
-          </span>
-        ))
+        <span className="notice-links">
+          {Object.entries(notice.links).map(([name, url], i) => (
+            <span key={name}>
+              {i > 0 && ' · '}
+              <a href={url}>{name}</a>
+            </span>
+          ))}
+        </span>
       ) : (
         <a href={notice.links[group]}>{notice.linkText}</a>
       )}

@@ -112,7 +112,8 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   one-division site. With none saved, team pages show a one-line hint pointing to the leaf button instead. The leaf replaced a star (user, Dec 7, 2026); it is the Canadian flag's, in `LeafIcon.jsx`.
 - **Site-wide notice** (user, Dec 22, 2026): `notice` in the site config is a light blue strip under the header of
   every page (`NoticeBar.jsx`), two lines at most on a phone. It says the second-half schedule is out and links
-  Hockey Winnipeg's male or female schedule page to match the division (both on the home page). It hides itself
+  Hockey Winnipeg's male or female schedule page to match the division (both on the home page, together on
+  their own line; user). It hides itself
   from `until` (Feb 1, 2027) on.
 - **Install button** (user, Dec 20, 2026): a small square download icon with "INSTALL" under it, at the right
   of the header (`InstallButton.jsx`, `useInstall.js`). Chrome/Edge: shown only after `beforeinstallprompt`,

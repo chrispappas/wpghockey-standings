@@ -1126,6 +1126,12 @@ tr.selected td.team {
   text-wrap: balance;
 }
 
+/* The home page's Male and Female links: together, on their own line. */
+.notice-links {
+  display: block;
+  white-space: nowrap;
+}
+
 .notice-bar a {
   color: inherit;
   font-weight: 700;
