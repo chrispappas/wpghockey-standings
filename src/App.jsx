@@ -17,6 +17,7 @@ import { useRoute } from './hooks/useRoute.js';
 import { readStored, store } from './hooks/storage.js';
 import { LEAGUES_URL, leagueDataUrl } from './lib/constants.js';
 import { formatUpdated, winnipegNow } from './lib/format.js';
+import { lastChecked } from './lib/games.js';
 import { chooseLeague } from './lib/leagues.js';
 import { buildPath, buildSchedulePath } from './lib/route.js';
 
@@ -26,12 +27,12 @@ const routeOptions = { singleLeague };
 const schedulePathOf = (id) => buildSchedulePath(id, '', routeOptions);
 const homePath = site.home ? '/' : null; // sites with a home page show it at /, instead of a division
 
-function subtitleFor({ status, data }) {
+function subtitleFor({ status, data }, refreshed) {
   if (status === 'loading') return 'Loading…';
   if (status === 'error') return 'Couldn’t load the latest data. Try again in a minute.';
   if (!data.updated) return data.division;
   // Non-breaking spaces keep "Dec 6 10:48am" together when the line wraps on a phone.
-  return `Updated ${formatUpdated(data.updated).replaceAll(' ', '\u00a0')} from hockeywinnipeg.ca`;
+  return `Checked ${formatUpdated(lastChecked(data.updated, refreshed)).replaceAll(' ', '\u00a0')} from hockeywinnipeg.ca`;
 }
 
 export default function App() {
@@ -121,7 +122,7 @@ export default function App() {
     <>
       <Header
         title={title}
-        subtitle={subtitleFor(index.status === 'error' ? index : division)}
+        subtitle={subtitleFor(index.status === 'error' ? index : division, index.data?.updated)}
         homePath={homePath}
         navigate={navigate}
       />
