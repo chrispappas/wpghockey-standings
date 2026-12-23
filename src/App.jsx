@@ -23,6 +23,7 @@ import { buildPath, buildSchedulePath } from './lib/route.js';
 // A site with one division has no division picker, a fixed title and addresses without the division (/kings).
 const singleLeague = site.leagues?.length === 1 ? site.leagues[0] : '';
 const routeOptions = { singleLeague };
+const schedulePathOf = (id) => buildSchedulePath(id, '', routeOptions);
 const homePath = site.home ? '/' : null; // sites with a home page show it at /, instead of a division
 
 function subtitleFor({ status, data }) {
@@ -133,6 +134,7 @@ export default function App() {
             leaguePicker={leaguePicker}
             pathFor={pathFor}
             schedulePathFor={schedulePathFor}
+            schedulePathOf={schedulePathOf}
             navigate={navigate}
           />
         ) : division.status === 'ready' ? (
@@ -146,6 +148,7 @@ export default function App() {
             navigate={navigate}
             leaguePicker={leaguePicker}
             schedulePath={schedulePathFor('')}
+            schedulePathOf={schedulePathOf}
             favourites={favourites}
             onToggleFavourite={toggleFavourite}
           />

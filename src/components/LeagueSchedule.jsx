@@ -1,3 +1,4 @@
+import site from '@site';
 import { useEffect, useMemo, useState } from 'react';
 import { store } from '../hooks/storage.js';
 import { LEAGUE_GAMES_SHOWN } from '../lib/constants.js';
@@ -6,6 +7,7 @@ import { gamesForTeam, isStale, scoresPublished, splitLeagueGames } from '../lib
 import { slugify } from '../lib/route.js';
 import { teamNames } from '../lib/teams.js';
 import GameList from './GameList.jsx';
+import MoveNote from './MoveNote.jsx';
 import SplitNote from './SplitNote.jsx';
 import StaleBanner from './StaleBanner.jsx';
 import Tabs from './Tabs.jsx';
@@ -66,6 +68,7 @@ export default function LeagueSchedule({
   leaguePicker,
   pathFor,
   schedulePathFor,
+  schedulePathOf,
   navigate,
 }) {
   const teamLink = { pathFor, navigate };
@@ -100,6 +103,7 @@ export default function LeagueSchedule({
       </div>
       {isStale(data.updated) && <StaleBanner />}
       <SplitNote data={data} team={team} />
+      <MoveNote data={data} scheduleUrl={site.notice?.links[league.group] || league.url} schedulePathOf={schedulePathOf} navigate={navigate} />
       <h2>Today</h2>
       {today.length ? (
         <GameList games={today} now={notPostedFrom} teamLink={teamLink} places={places} />

@@ -21,6 +21,7 @@
 // division's own job reads its results page and its stored schedule rows. Each job runs as its own Worker
 // invocation (a queue message, see worker/index.js), which keeps each one inside the free plan's 10 ms CPU limit.
 import { divisionId, parseDivisionList, SCHEDULES, sortLeagues, SOURCES } from './divisions.js';
+import { findMoves } from './moves.js';
 import { parsePage } from './parse.js';
 import { mergeSchedule, parentDivision, parseSchedule, readSchedulePage, resolveSplits, scheduleFromGames } from './schedule.js';
 
@@ -198,6 +199,22 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
   }
   // No rows stored yet (every schedule job so far failed): keep the upcoming games we already had.
   if (!stored.length) schedule = scheduleFromGames(previous?.games || []);
+  const moves = await findMoves(league, index.leagues, async (l) => {
+    // The newest schedule page only: that's where a move shows first.
+    const page = SCHEDULES.findLast((p) => p.group === l.group);
+    const isHere = l.id === id;
+    const [rows, other] = await Promise.all([
+      isHere ? stored.find((s) => s.url === page.url) : readJson(store, `schedule:${l.id}:${page.id}`),
+      isHere ? data : readJson(store, `div:${l.id}`),
+    ]);
+    if (!rows || !other) return null;
+    const waiting = Object.entries(rows.splits || {}).filter(([name]) => !listed.has(divisionId(name)));
+    return {
+      teams: other.standings.map((s) => s.team),
+      groups: { ...(rows.html ? { [l.name]: rows.html } : {}), ...Object.fromEntries(waiting) },
+      scheduled: isHere ? [...new Set([...schedule.flatMap((g) => [g.home, g.visitor]), ...splits.flatMap((s) => s.teams)])] : [],
+    };
+  });
   for (const { url, checked } of stored) {
     if ((now - new Date(checked)) / 36e5 > SCHEDULE_STALE_HOURS) data.warnings.push(`Schedule ${url} last read ${checked}`);
   }
@@ -218,6 +235,7 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
     standings: data.standings,
     games: data.games,
     ...(splits.length ? { splits } : {}),
+    ...(moves.length ? { moves } : {}),
     warnings: [...new Set(data.warnings)],
     updated: now.toISOString(),
     source: league.url,

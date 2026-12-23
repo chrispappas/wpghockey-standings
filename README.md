@@ -86,6 +86,7 @@ worker/                    The Cloudflare Worker:
   index.js                 Starts a refresh every hour (7am to 1am), runs queued jobs, serves the data.
   refresh.js               The refresh jobs (the division lists, each schedule page, each division).
   divisions.js             Reads Hockey Winnipeg's lists of divisions.
+  moves.js                 Finds teams the new schedule moved to another division.
   parse.js                 Reads a division's standings/results page into JSON.
   schedule.js              Reads the schedule pages and adds upcoming games.
 test/                      Tests for the helpers, parsers, merge, refresh jobs and site configs.

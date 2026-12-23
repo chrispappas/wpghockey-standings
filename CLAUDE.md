@@ -205,6 +205,11 @@ them. The "captcha" text in the HTML is the theme's privacy settings, not a chal
   pointing to Hockey Winnipeg for authoritative information (user, Dec 22, 2026). All of this stops by itself once
   the group is listed. Not done: forwarding saved links and favourites (`/u15-a2/gimli`) if the teams then leave
   U15 A2.
+- Teams moved between existing divisions (user, Dec 22, 2026: note it in both the old and new one):
+  `worker/moves.js` compares each division's standings with the newest schedule page, and `MoveNote.jsx` shows a
+  "Team change" note on every page of both divisions until the standings catch up. As of Dec 22: Stonewall (U13 A2
+  to A3), Seals (U15 A1 - NBC to A2 - NBC), Regents (U18 A2 to A1), Springfield (U11 Female A3 to A2), and Polar
+  Bears Blue and Red (U11 Female A2 to A1 - A or B). No note if it's unclear where a team went.
 - Male: Ninja Tables pages (~1 MB each) that render **every division's** schedule into one table in the raw HTML. The
   "Select Division" dropdown and CSV button only filter/export in the browser; there's nothing to call.
 - Parsing all ~3,400 rows costs ~20 ms of CPU, over the free-plan limit. The schedule job only cuts the page
