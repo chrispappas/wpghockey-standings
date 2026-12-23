@@ -12,8 +12,11 @@ import TeamName from './TeamName.jsx';
  * Without a `team` (the league schedule) it shows "Visitor @ Home" and the score as visitor–home.
  */
 export default function GameRow({ game, team, opponentStanding, awaitingScore, teamLink, places }) {
-  const teamName = (name) => (
-    <>
+  // `prefix` ("@", "vs"), name and place move to the next line together; the non-breaking spaces keep the prefix
+  // and the place with the name even when a very long name has to wrap.
+  const teamName = (name, prefix = '') => (
+    <span className="game-team">
+      {prefix && `${prefix}\u00a0`}
       {teamLink ? (
         <NavLink className="team-link" to={teamLink.pathFor(name)} navigate={teamLink.navigate}>
           <TeamName name={name} />
@@ -21,8 +24,8 @@ export default function GameRow({ game, team, opponentStanding, awaitingScore, t
       ) : (
         <TeamName name={name} />
       )}
-      {places?.has(name) && <span className="team-place">{` (${ordinal(places.get(name))})`}</span>}
-    </>
+      {places?.has(name) && <span className="team-place">{`\u00a0(${ordinal(places.get(name))})`}</span>}
+    </span>
   );
   const { weekday, date } = formatDay(game.datetime);
   const { isHome, opponent, us, them, outcome } = resultFor(game, team);
@@ -38,15 +41,11 @@ export default function GameRow({ game, team, opponentStanding, awaitingScore, t
       <div>
         <div className="opponent">
           {team ? (
-            <>
-              {isHome ? 'vs ' : '@ '}
-              {teamName(opponent)}
-            </>
+            teamName(opponent, isHome ? 'vs' : '@')
           ) : (
             <>
-              {teamName(game.visitor)}
-              {' @ '}
-              {teamName(game.home)}
+              {teamName(game.visitor)}{' '}
+              {teamName(game.home, '@')}
             </>
           )}
         </div>
