@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isFavourite, parseFavourites, toggleFavourite } from '../src/lib/favourites.js';
 import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
-import { isStale, recentForm, resultFor, scoresPublished, splitGames, splitLeagueGames } from '../src/lib/games.js';
+import { isStale, lastChecked, recentForm, resultFor, scoresPublished, splitGames, splitLeagueGames } from '../src/lib/games.js';
 import { chooseLeague, groupLeagues } from '../src/lib/leagues.js';
 import { buildPath, buildSchedulePath, parsePath, slugify } from '../src/lib/route.js';
 import { chooseTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
@@ -75,6 +75,15 @@ test('isStale flips after 24 hours', () => {
   assert.equal(isStale(updated, at(23)), false);
   assert.equal(isStale(updated, at(25)), true);
   assert.equal(isStale(undefined, at(100)), false);
+});
+
+test('lastChecked uses the newer of the division and refresh times, unless the division is stale', () => {
+  const [early, late] = ['2026-12-23T02:13:34Z', '2026-12-23T03:00:20Z'];
+  const now = Date.parse('2026-12-23T03:30:00Z');
+  assert.equal(lastChecked(early, late, now), late);
+  assert.equal(lastChecked(late, early, now), late);
+  assert.equal(lastChecked(early, undefined, now), early);
+  assert.equal(lastChecked(early, '2026-12-24T12:00:00Z', Date.parse('2026-12-24T12:30:00Z')), early);
 });
 
 test('teamNames is alphabetical', () => {

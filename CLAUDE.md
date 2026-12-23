@@ -70,6 +70,10 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   (`schedule:male-1` etc.), then one per division, 10 s apart (`cycleMessages`). The consumer takes one message per invocation, one at a
   time, no retries. The schedule also appears in `CYCLE_HOURS`, the footer and home page text, the User-Agent, the
   README and the `/__scheduled` example below: keep them in step.
+- **The header says "Checked", not "Updated"** (user, Dec 22, 2026): the last hourly refresh (`updated` in
+  `/leagues.json`), because an unchanged division's own `updated` can be 6 h old. `lastChecked` in `games.js` shows
+  the division's own time if that's newer, or if it's stale (to match the banner). If one results page fails, its
+  "Checked" time still moves until then.
 - **Data is cached until each refresh is done** (Dec 8, 2026). `/leagues.json` and `/data/*.json` get
   `max-age` = seconds until :10 past the next hour (`secondsUntilCycleDone`, `CYCLE_DONE_MINUTE` in
   `worker/refresh.js`; a cycle takes ~6 min) and an ETag. The Worker checks `caches.default` before KV (no KV read

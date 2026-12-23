@@ -61,6 +61,16 @@ export function isStale(updatedIso, nowMs = Date.now(), hours = STALE_AFTER_HOUR
 }
 
 /**
+ * The "Checked" time for the header. A division's own time only moves when its data is saved (changed, or 6 hours
+ * old), so this uses the hourly refresh time from the division list when that's newer. A division gone stale keeps
+ * its own time, to match the banner.
+ */
+export function lastChecked(divisionIso, refreshIso, nowMs = Date.now()) {
+  if (!divisionIso || !refreshIso || isStale(divisionIso, nowMs)) return divisionIso;
+  return new Date(refreshIso) > new Date(divisionIso) ? refreshIso : divisionIso;
+}
+
+/**
  * Splits a whole division's games for the league schedule page:
  *  - today:    every game on today's date (by start time)
  *  - upcoming: games after today (soonest first)
