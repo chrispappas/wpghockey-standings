@@ -5,6 +5,7 @@ import FavouriteLinks from './components/FavouriteLinks.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
+import NoticeBar from './components/NoticeBar.jsx';
 import PingerCard from './components/PingerCard.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
 import LeagueSchedule, { RankNote, ScheduleIntro } from './components/LeagueSchedule.jsx';
@@ -15,7 +16,7 @@ import { useJson } from './hooks/useJson.js';
 import { useRoute } from './hooks/useRoute.js';
 import { readStored, store } from './hooks/storage.js';
 import { LEAGUES_URL, leagueDataUrl } from './lib/constants.js';
-import { formatUpdated } from './lib/format.js';
+import { formatUpdated, winnipegNow } from './lib/format.js';
 import { chooseLeague } from './lib/leagues.js';
 import { buildPath, buildSchedulePath } from './lib/route.js';
 
@@ -105,6 +106,7 @@ export default function App() {
           navigate={navigate}
           large
         />
+        <NoticeBar notice={site.notice} all today={winnipegNow()} />
         <div className="wrap wrap-home">
           {favouriteLinks}
           <Home leagues={leagues} lastLeague={lastLeague} navigate={navigate} />
@@ -122,6 +124,7 @@ export default function App() {
         homePath={homePath}
         navigate={navigate}
       />
+      <NoticeBar notice={site.notice} group={league?.group} today={winnipegNow()} />
       <div className="wrap">
         {favouriteLinks}
         {division.status === 'ready' && onSchedule ? (
