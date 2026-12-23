@@ -860,6 +860,11 @@ select:disabled {
   overflow-wrap: anywhere;
 }
 
+/* "@ Kings (4th)" drops to the next line as one piece; a name too long for the line still wraps inside it. */
+.game-team {
+  display: inline-block;
+}
+
 .team-link {
   color: inherit; /* team names stay black; underlined on hover */
   text-decoration: none;
