@@ -11,6 +11,16 @@ export default {
   ourTeam: null,
   home: true, // home page at / (about the site, every division); divisions at /<id>
   crossLink: null,
+  // A short strip under the header of every page (two lines at most on a phone). Gone from `until` on, or set to null.
+  notice: {
+    text: 'The second-half schedule is out.',
+    linkText: 'See it on Hockey Winnipeg', // a division's page links its own group's schedule; the home page lists both
+    links: {
+      Male: 'https://www.hockeywinnipeg.ca/a-male-hockey-2nd-half-schedule',
+      Female: 'https://www.hockeywinnipeg.ca/a-female-hockey-2nd-half-schedule',
+    },
+    until: '2027-02-01',
+  },
   // Link previews on Facebook, X, WhatsApp, Messages etc. (Open Graph tags added to index.html by vite.config.js).
   // The image is made by `npm run icons`; previews need its full address, so `url` is the live site.
   share: {

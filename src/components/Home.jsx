@@ -6,7 +6,8 @@ import NavLink from './NavLink.jsx';
 import PingerCard from './PingerCard.jsx';
 import SocialLinks from './SocialLinks.jsx';
 
-const SCHEDULE_URL = 'https://www.hockeywinnipeg.ca/a-male-team-schedules';
+const MALE_SCHEDULE_URL = 'https://www.hockeywinnipeg.ca/a-male-hockey-2nd-half-schedule';
+const FEMALE_SCHEDULE_URL = 'https://www.hockeywinnipeg.ca/a-female-hockey-2nd-half-schedule';
 
 /** A division's address, with the team last viewed there on this device if there is one. */
 const leaguePath = (id) => buildPath(id, readStored(`team:${id}`));
@@ -74,8 +75,8 @@ export default function Home({ leagues, lastLeague, navigate }) {
           <section className="card prose">
             <p>
               Everything comes from the public pages on the <a href={SOURCE_URL}>Hockey Winnipeg website</a>: each
-              division’s standings and results page, and the <a href={SCHEDULE_URL}>A male team schedule page</a> for
-              upcoming games. Nothing is typed in by hand.
+              division’s standings and results page, and the <a href={MALE_SCHEDULE_URL}>male</a> and{' '}
+              <a href={FEMALE_SCHEDULE_URL}>female</a> schedule pages for upcoming games. Nothing is typed in by hand.
             </p>
             <p>
               Every hour from 7am to 1am the site reads each of those pages once, a few seconds apart so it doesn’t load
@@ -85,8 +86,7 @@ export default function Home({ leagues, lastLeague, navigate }) {
             </p>
             <p>
               Hockey Winnipeg’s site is the official record; check there for game changes. A few divisions don’t post
-              scores, and female divisions only show the games listed on their results pages (their schedule page
-              can’t be read the same way).
+              scores.
             </p>
           </section>
         </div>

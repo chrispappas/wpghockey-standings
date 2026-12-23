@@ -860,6 +860,11 @@ select:disabled {
   overflow-wrap: anywhere;
 }
 
+/* "@ Kings (4th)" drops to the next line as one piece; a name too long for the line still wraps inside it. */
+.game-team {
+  display: inline-block;
+}
+
 .team-link {
   color: inherit; /* team names stay black; underlined on hover */
   text-decoration: none;
@@ -1113,6 +1118,32 @@ tr.selected td.team {
   padding: 10px 12px;
   margin-top: 12px;
   font-size: 0.88rem;
+}
+
+/* The site-wide notice under the header (NoticeBar). */
+.notice-bar {
+  margin: 0;
+  padding: 7px var(--gutter);
+  background: var(--notice-bg);
+  color: var(--notice-text);
+  font-size: 0.88rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The home page's Male and Female links: together, on their own line. */
+.notice-links {
+  display: block;
+  white-space: nowrap;
+}
+
+.notice-bar a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.banner a {
+  color: inherit;
 }
 
 footer {

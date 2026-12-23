@@ -3,12 +3,13 @@
 // first refresh, and what `npm run dev` shows. Every division is fetched once; each site gets the divisions
 // its config lists.
 //
-//   npm run seed                 fetch every page (about 30, one per second)
+//   npm run seed                 fetch every page (about 37, one per second)
 //   npm run seed -- <folder>     also keep each downloaded page in <folder> and reuse it next time
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITES } from '../sites/index.js';
-import { DIRECTORY, refreshDirectory, refreshDivision } from '../worker/refresh.js';
+import { SCHEDULES } from '../worker/divisions.js';
+import { DIRECTORY, refreshDirectory, refreshDivision, refreshSchedule } from '../worker/refresh.js';
 
 const cache = process.argv[2];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,6 +31,7 @@ if (cache) mkdirSync(cache, { recursive: true });
 
 const deps = { store, fetchPage };
 console.log(DIRECTORY, JSON.stringify(await refreshDirectory(deps)));
+for (const { id } of SCHEDULES) console.log(JSON.stringify(await refreshSchedule(id, deps)));
 const index = JSON.parse(memory.get('index'));
 let failed = 0;
 for (const { id } of index.leagues) {

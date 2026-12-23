@@ -41,6 +41,10 @@
   --header-large-title-phone: 1.4rem;
   --header-large-tagline-phone: 0.9rem;
 
+  /* ---- Notice strip under the header ---- */
+  --notice-bg: #e6eef7;
+  --notice-text: var(--brand-navy);
+
   /* ---- Cards, tabs, table ---- */
   --card-accent: var(--brand-red); /* stripe on top of the team summary card */
   --tab-active-bg: var(--brand-navy);

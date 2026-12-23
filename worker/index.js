@@ -1,4 +1,4 @@
-import { CYCLE_HOURS, DIRECTORY, divisionMessages, findStale, runJob, secondsUntilCycleDone } from './refresh.js';
+import { CYCLE_HOURS, DIRECTORY, cycleMessages, findStale, runJob, secondsUntilCycleDone } from './refresh.js';
 
 const DEFAULT_LEAGUE = 'u15-a2-nbc'; // what the old /data.json address serves
 
@@ -6,7 +6,7 @@ async function fetchPage(url) {
   const res = await fetch(url, {
     headers: {
       'User-Agent': `wpghockey-standings (parent-run mirror; reads each page at most once every ${CYCLE_HOURS === 1 ? 'hour' : `${CYCLE_HOURS} hours`}, daytime only)`,
-      Accept: 'text/html',
+      Accept: 'text/html, application/json',
     },
   });
   if (!res.ok) throw new Error(`${url} returned HTTP ${res.status}`);
@@ -77,6 +77,7 @@ async function serveJson(request, ctx, store, key) {
  * visitors use); other data centres and browsers that already have the file keep it until :10 past the hour.
  */
 async function forgetCached(origin, job) {
+  if (job.startsWith('schedule:')) return []; // shows once the division's own job runs
   const paths = job === DIRECTORY ? ['/leagues.json'] : [`/data/${job}.json`, ...(job === DEFAULT_LEAGUE ? ['/data.json'] : [])];
   await Promise.all(paths.map((path) => caches.default.delete(new Request(origin + path))));
   return paths;
@@ -85,8 +86,8 @@ async function forgetCached(origin, job) {
 // LEAGUES (a wrangler.toml var, e.g. "u15-a2-nbc") limits a site to some divisions; unset means all.
 const onlyLeagues = (env) => (env.LEAGUES ? env.LEAGUES.split(',').map((s) => s.trim()).filter(Boolean) : null);
 
-/** Runs one job, never throwing. After the directory job, queues every division's job. */
-async function run(job, env, { queueDivisions = true } = {}) {
+/** Runs one job, never throwing. After the directory job, queues the rest of the cycle. */
+async function run(job, env, { queueRest = true } = {}) {
   const store = kvStore(env);
   let result;
   try {
@@ -94,9 +95,9 @@ async function run(job, env, { queueDivisions = true } = {}) {
   } catch (e) {
     result = { ok: false, job, error: e.message };
   }
-  if (job === DIRECTORY && queueDivisions) {
+  if (job === DIRECTORY && queueRest) {
     // Even if the directory job failed, the last good division list is still worth refreshing.
-    const messages = divisionMessages(JSON.parse((await store.get('index')) || 'null'));
+    const messages = cycleMessages(JSON.parse((await store.get('index')) || 'null'));
     for (let i = 0; i < messages.length; i += 100) await env.JOBS.sendBatch(messages.slice(i, i + 100)); // 100 per batch max
     result.queued = messages.length;
   }
@@ -109,7 +110,7 @@ const log = (r) => (r.ok ? console.log('refresh ok', JSON.stringify(r)) : consol
 
 /** Logs a "stale:" error for anything this job looks after that has been failing for hours. */
 async function logStale(result, env) {
-  // A division that just refreshed can't be stale. The directory job can work while one of its pages fails.
+  // A division or schedule page that was just read can't be stale. The directory job can work while a list fails.
   if (result.ok && result.job !== DIRECTORY) return;
   try {
     for (const problem of await findStale(result.job, { store: kvStore(env) })) console.error(`stale: ${problem}`);
@@ -148,8 +149,8 @@ export default {
       return serveJson(request, ctx, store, `div:${data ? data[1] : DEFAULT_LEAGUE}`);
     }
 
-    // Manual refresh: /refresh?key=<REFRESH_KEY secret>&league=<id | directory | all>. Disabled unless the
-    // secret is set. An id or "directory" runs that one job now and shows the result; "all" starts a full
+    // Manual refresh: /refresh?key=<REFRESH_KEY secret>&league=<id | directory | schedule:<page> | all>. Disabled
+    // unless the secret is set. All but "all" run that one job now and shows the result; "all" starts a full
     // cycle through the queue, the same as the cron (results in `wrangler tail`). A single job that works
     // clears this data centre's cached copy of what it changed (forgetCached).
     if (url.pathname === '/refresh') {
@@ -161,7 +162,7 @@ export default {
         await env.JOBS.send({ job: DIRECTORY });
         return Response.json({ ok: true, queued: DIRECTORY });
       }
-      const result = await run(league, env, { queueDivisions: false });
+      const result = await run(league, env, { queueRest: false });
       if (result.ok) result.cache_cleared = await forgetCached(url.origin, league);
       return Response.json(result, { status: result.ok ? 200 : 502 });
     }
