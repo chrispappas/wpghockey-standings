@@ -1,4 +1,4 @@
-const PINGER_URL = 'https://pinger.wpghockey.ca';
+const PINGER_URL = 'https://pingerhockey.app';
 
 /**
  * Card for Pinger, a hockey shooting game. The whole card is one link to the game. On the home page it sits in

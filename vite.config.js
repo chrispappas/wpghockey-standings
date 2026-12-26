@@ -30,6 +30,21 @@ function shareTags(share) {
   ];
 }
 
+// Writes _headers, which Cloudflare reads (and doesn't serve): browsers may keep the built files for a year, because
+// each has a hash of its contents in its name. It lists the exact files instead of /assets/*, because a missing
+// file gets index.html, and a browser caught mid-deploy would then keep that page as its script for a year.
+const cacheHeaders = {
+  name: 'cache-headers',
+  generateBundle: {
+    order: 'post',
+    handler(_options, bundle) {
+      const files = Object.keys(bundle).filter((name) => name.startsWith('assets/')).sort();
+      const source = files.map((name) => `/${name}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');
+      this.emitFile({ type: 'asset', fileName: '_headers', source });
+    },
+  },
+};
+
 export default defineConfig(async ({ mode }) => {
   if (!SITES.includes(mode)) throw new Error(`Choose a site with --mode ${SITES.join(' or --mode ')}`);
   const dir = fileURLToPath(new URL(`./sites/${mode}/`, import.meta.url));
@@ -38,6 +53,7 @@ export default defineConfig(async ({ mode }) => {
   return {
     plugins: [
       react(),
+      cacheHeaders,
       {
         name: 'site-head',
         transformIndexHtml: (html) => ({ html: html.replaceAll('%SITE_TITLE%', site.title).replaceAll('%APP_NAME%', site.appName), tags: shareTags(site.share) }),

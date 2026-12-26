@@ -124,6 +124,8 @@ Common edits:
   `/refresh` (below) clears the cached copy in the Cloudflare data centre that handled it (usually the one
   Winnipeg visitors use too); elsewhere, and in browsers that already loaded it, new data appears at 10 past the
   next hour.
+- Browsers keep the app's built files (`/assets/`) for a year; their names change whenever their contents do. The
+  build writes this rule (`cacheHeaders` in `vite.config.js`). Everything else is re-checked on each visit.
 - If a division's page changes shape or can't be fetched, the parser throws and that division's **previous good
   data is kept**. If only a schedule page fails, scores still update and the previous upcoming games are kept.
   The site shows a warning banner if the data is more than 24 hours old.
