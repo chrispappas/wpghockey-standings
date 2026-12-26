@@ -82,6 +82,9 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   always run the Worker (Cloudflare's CDN cache sits behind it), so only the browser cache cuts invocations. A
   successful single-job `/refresh` deletes that job's files from `caches.default` (`forgetCached`), which only
   reaches the data centre that served the request; a global purge would need an API token secret (not set up).
+- **Built files are cached for a year** (user, Dec 26, 2026): `cacheHeaders` in `vite.config.js` writes a `_headers`
+  file marking each built `/assets/` file `immutable` (safe: the name has a hash of the contents). Don't shorten it to
+  `/assets/*`: missing files get index.html, so a browser caught mid-deploy would keep that page as its script for a year.
 - **Keep last good data.** The parser throws on anything unexpected; the Worker writes KV only after a
   successful parse. KV keys: `index` (division list, served as `/leagues.json`), `div:<id>` (served as
   `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>:<page>` (that division's raw
@@ -102,7 +105,7 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   describes the site, the data source, the user and how it was built with Claude, and links every division
   (grouped by age). It starts straight at "Pick a division"; the division panel's top row, "Last viewed", is a
   button to the remembered division (its label column sizes itself, separate from the U9/U11 column; user, Dec 10, 2026); the intro blurb card above it was removed Dec 10, 2026 (user). The "New Address" strip above the
-  header and the home page section about it were removed Dec 10, 2026 (user). At 900px and wider it has two columns (user, Dec 15, 2026; `--home-width`, `--home-side-width` in `theme.css`): the division panel, "What this is", "Where the data comes from" and "How it was built" on the left; a narrower right column with a card linking the user's game Pinger (https://pinger.wpghockey.ca) and then "About me". Narrower screens get one column in this order (user, Dec 15, 2026): divisions, Pinger, "What this is", "Where the data comes from", "About me", "How it was built" (`order` in `app.css`). The same Pinger card (`PingerCard.jsx`) sits at the bottom of every team page above the footer, clip beside the text above 480px (user, Dec 15, 2026). The header title and a footer "About this site" link go home. The "About
+  header and the home page section about it were removed Dec 10, 2026 (user). At 900px and wider it has two columns (user, Dec 15, 2026; `--home-width`, `--home-side-width` in `theme.css`): the division panel, "What this is", "Where the data comes from" and "How it was built" on the left; a narrower right column with a card linking the user's game Pinger (https://pingerhockey.app; the old pinger.wpghockey.ca redirects there) and then "About me". Narrower screens get one column in this order (user, Dec 15, 2026): divisions, Pinger, "What this is", "Where the data comes from", "About me", "How it was built" (`order` in `app.css`). The same Pinger card (`PingerCard.jsx`) sits at the bottom of every team page above the footer, clip beside the text above 480px (user, Dec 15, 2026). The header title and a footer "About this site" link go home. The "About
   me" text is the user's own words (Dec 7, 2026): don't reword it.
 - **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>`
   (`/u15-a2-nbc/winterhawks-white`); a one-division site would use just `/<team slug>` (no division picker). Division ids and team slugs use the same rule ("U15 A2 -
