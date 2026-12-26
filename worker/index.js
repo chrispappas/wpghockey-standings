@@ -1,4 +1,4 @@
-import { CYCLE_HOURS, DIRECTORY, cycleMessages, runJob, secondsUntilCycleDone } from './refresh.js';
+import { CYCLE_HOURS, DIRECTORY, cycleMessages, findStale, runJob, secondsUntilCycleDone } from './refresh.js';
 
 const DEFAULT_LEAGUE = 'u15-a2-nbc'; // what the old /data.json address serves
 
@@ -104,7 +104,20 @@ async function run(job, env, { queueRest = true } = {}) {
   return result;
 }
 
+// Two Cloudflare monitors email the user based on the words "refresh ok" and "stale:" in these logs (README,
+// "Alerts when refreshes fail"): change the monitors too if you change them.
 const log = (r) => (r.ok ? console.log('refresh ok', JSON.stringify(r)) : console.error(`refresh ${r.job} failed:`, r.error));
+
+/** Logs a "stale:" error for anything this job looks after that has been failing for hours. */
+async function logStale(result, env) {
+  // A division or schedule page that was just read can't be stale. The directory job can work while a list fails.
+  if (result.ok && result.job !== DIRECTORY) return;
+  try {
+    for (const problem of await findStale(result.job, { store: kvStore(env) })) console.error(`stale: ${problem}`);
+  } catch (e) {
+    console.error(`stale: could not check ${result.job}: ${e.message}`);
+  }
+}
 
 export default {
   // Cron trigger (see wrangler.toml): every hour from 7am to 1am Winnipeg time, start a refresh cycle.
@@ -116,7 +129,9 @@ export default {
   // Failures are logged, not retried: the next cycle tries again.
   async queue(batch, env) {
     for (const message of batch.messages) {
-      log(await run(message.body.job, env));
+      const result = await run(message.body.job, env);
+      log(result);
+      await logStale(result, env);
       message.ack();
     }
   },
